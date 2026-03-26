@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Destacado 500L — Class Timetable</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Instrument+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#07090f;
+  --surface:#0d1018;
+  --card:#131720;
+  --card2:#181e2c;
+  --border:#1c2235;
+  --border2:#252e45;
+  --text:#dde2f0;
+  --muted:#4e5a78;
+  --muted2:#7a8aaa;
+
+  /* Course colours — matching the course materials palette */
+  --pcy:#e8834a;   /* PCY 513 — Pharmacokinetics */
+  --pct:#4ae8a0;   /* PCT 511/512 — Pharmaceutics */
+  --clp:#e84a7a;   /* CLP 511/513/515 — Clinical */
+  --pcl:#a06de8;   /* PCL 511/512 — Pharmacology */
+  --sap:#e8d44a;   /* SAP 511 — Social & Admin */
+  --phm:#4ab8e8;   /* PHM 511 — Microbiology */
+  --pch:#f0c060;   /* PCH 511 — Pharm Chemistry */
+  --prac:#34d399;  /* Practical */
+  --brk:#1c2235;   /* BREAK */
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'Instrument Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* NOISE */
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:999;opacity:.02;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ── TOPBAR ── */
+.topbar{
+  height:64px;
+  background:rgba(7,9,15,.95);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;
+  padding:0 40px;gap:20px;
+  position:sticky;top:0;z-index:50;
+}
+.tb-logo{
+  font-family:'Syne',sans-serif;
+  font-size:1.2rem;font-weight:800;
+  color:var(--pcy);letter-spacing:-0.5px;
+}
+.tb-logo span{color:var(--text);}
+.tb-divider{width:1px;height:20px;background:var(--border2);}
+.tb-title{font-size:.83rem;color:var(--muted2);font-weight:500;}
+.tb-spacer{flex:1;}
+.tb-sem{
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.14em;
+  color:var(--pcy);font-weight:700;
+  background:rgba(232,131,74,.08);
+  border:1px solid rgba(232,131,74,.2);
+  border-radius:20px;padding:5px 14px;
+}
+.tb-view-toggle{
+  display:flex;background:var(--card);border:1px solid var(--border);
+  border-radius:10px;overflow:hidden;
+}
+.vtbtn{
+  padding:7px 14px;font-size:.75rem;font-weight:600;cursor:pointer;
+  border:none;background:transparent;color:var(--muted2);
+  font-family:'Instrument Sans',sans-serif;transition:all .2s;
+}
+.vtbtn.active{background:var(--border2);color:var(--text);}
+
+/* ── PAGE WRAPPER ── */
+.page{max-width:1320px;margin:0 auto;padding:40px 40px 80px;}
+
+/* ── HERO ── */
+.hero{
+  display:flex;align-items:flex-end;justify-content:space-between;
+  margin-bottom:44px;gap:20px;flex-wrap:wrap;
+}
+.hero-left{}
+.hero-eyebrow{
+  font-size:.68rem;text-transform:uppercase;letter-spacing:.2em;
+  color:var(--pcy);font-weight:700;margin-bottom:10px;
+  display:flex;align-items:center;gap:8px;
+}
+.hero-eyebrow::before{content:'';display:inline-block;width:18px;height:2px;background:var(--pcy);}
+.hero h1{
+  font-family:'Syne',sans-serif;
+  font-size:2.8rem;font-weight:800;line-height:1.05;
+  letter-spacing:-1px;
+}
+.hero h1 em{font-style:normal;color:var(--pcy);}
+.hero-sub{font-size:.88rem;color:var(--muted2);margin-top:10px;line-height:1.7;}
+
+.today-card{
+  background:linear-gradient(135deg,rgba(232,131,74,.12),rgba(232,74,122,.06));
+  border:1px solid rgba(232,131,74,.25);
+  border-radius:20px;padding:20px 28px;
+  min-width:240px;
+}
+.tc-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.16em;color:var(--muted2);margin-bottom:6px;}
+.tc-day{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;color:var(--pcy);}
+.tc-date{font-size:.8rem;color:var(--muted2);margin-top:2px;}
+.tc-next{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.05);}
+.tc-next-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:6px;}
+.tc-next-class{font-size:.85rem;font-weight:600;display:flex;align-items:center;gap:8px;}
+.tc-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+/* ── LEGEND ── */
+.legend{
+  display:flex;flex-wrap:wrap;gap:10px;
+  margin-bottom:32px;
+}
+.leg-item{
+  display:flex;align-items:center;gap:7px;
+  padding:6px 14px;border-radius:20px;
+  border:1px solid;font-size:.73rem;font-weight:600;
+  cursor:pointer;transition:all .2s;
+  user-select:none;
+}
+.leg-item:hover{transform:translateY(-1px);}
+.leg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+/* ── WEEK VIEW ── */
+#weekView{}
+.week-grid{
+  display:grid;
+  grid-template-columns:100px repeat(5,1fr);
+  gap:3px;
+}
+
+/* Time column header */
+.wg-corner{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:12px 0 0 0;
+  padding:14px 16px;
+  font-size:.65rem;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);
+  display:flex;align-items:flex-end;
+}
+.wg-day-header{
+  background:var(--surface);border:1px solid var(--border);
+  padding:14px 16px;text-align:center;
+  transition:background .2s;
+}
+.wg-day-header.today{
+  background:linear-gradient(180deg,rgba(232,131,74,.1),var(--surface));
+  border-color:rgba(232,131,74,.3);
+}
+.wg-day-name{
+  font-family:'Syne',sans-serif;font-size:.92rem;font-weight:800;
+  text-transform:uppercase;letter-spacing:.06em;
+}
+.wg-day-header.today .wg-day-name{color:var(--pcy);}
+.wg-today-badge{
+  display:inline-block;margin-top:4px;
+  font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;
+  color:var(--pcy);font-weight:700;
+  background:rgba(232,131,74,.12);border-radius:4px;
+  padding:2px 6px;
+}
+
+/* Time label */
+.wg-time{
+  background:var(--surface);border:1px solid var(--border);
+  padding:0 12px;
+  display:flex;align-items:center;justify-content:flex-end;
+  font-size:.7rem;color:var(--muted);font-weight:600;
+  letter-spacing:.04em;min-height:72px;
+}
+.wg-time.last{border-radius:0 0 0 12px;}
+
+/* Cell */
+.wg-cell{
+  background:var(--surface);border:1px solid var(--border);
+  min-height:72px;padding:4px;
+  display:flex;flex-direction:column;gap:3px;
+  transition:background .15s;
+}
+.wg-cell:hover{background:var(--card);}
+.wg-cell.today-col{
+  background:rgba(232,131,74,.03);
+  border-color:rgba(232,131,74,.12);
+}
+
+/* Class pill inside cell */
+.class-pill{
+  border-radius:10px;padding:8px 10px;
+  flex:1;display:flex;flex-direction:column;
+  justify-content:center;gap:3px;
+  cursor:pointer;transition:filter .2s,transform .15s;
+  position:relative;overflow:hidden;
+  min-height:56px;
+}
+.class-pill::before{
+  content:'';position:absolute;inset:0;
+  background:inherit;opacity:.08;
+  border-radius:inherit;
+}
+.class-pill:hover{filter:brightness(1.15);transform:scale(1.02);}
+.cp-code{
+  font-family:'Syne',sans-serif;
+  font-size:.78rem;font-weight:800;
+  position:relative;z-index:1;
+}
+.cp-name{
+  font-size:.65rem;color:rgba(255,255,255,.65);
+  position:relative;z-index:1;
+  line-height:1.3;
+}
+.cp-time{
+  font-size:.6rem;color:rgba(255,255,255,.45);
+  position:relative;z-index:1;
+  margin-top:1px;
+}
+/* BREAK cell */
+.break-cell{
+  background:var(--surface);border:1px solid var(--border);
+  min-height:72px;display:flex;align-items:center;
+  justify-content:center;
+}
+.break-label{
+  font-size:.6rem;text-transform:uppercase;letter-spacing:.14em;
+  color:var(--muted);font-weight:700;
+  writing-mode:vertical-rl;text-orientation:mixed;
+  transform:rotate(180deg);
+}
+
+/* SPAN helpers */
+.span2{grid-column:span 2;}
+
+/* ── DAY VIEW ── */
+#dayView{display:none;}
+.day-nav{
+  display:flex;align-items:center;gap:12px;margin-bottom:32px;
+}
+.day-nav-btn{
+  width:36px;height:36px;border-radius:10px;
+  background:var(--card);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:1rem;color:var(--muted2);
+  transition:all .2s;
+}
+.day-nav-btn:hover{border-color:var(--border2);color:var(--text);}
+.day-nav-title{
+  font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;
+}
+.day-pills{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap;}
+.day-pill{
+  padding:6px 16px;border-radius:20px;font-size:.75rem;font-weight:600;
+  border:1px solid var(--border);background:transparent;
+  color:var(--muted2);cursor:pointer;font-family:'Instrument Sans',sans-serif;
+  transition:all .2s;
+}
+.day-pill.active{background:var(--pcy);border-color:var(--pcy);color:#07090f;}
+.day-pill:hover:not(.active){border-color:var(--border2);color:var(--text);}
+
+.day-schedule{display:flex;flex-direction:column;gap:0;}
+.ds-row{
+  display:flex;gap:16px;align-items:stretch;
+  padding:12px 0;
+  border-bottom:1px solid var(--border);
+  animation:fadeSlide .3s ease both;
+}
+@keyframes fadeSlide{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+.ds-time-col{
+  width:90px;flex-shrink:0;
+  display:flex;flex-direction:column;
+  align-items:flex-end;padding-top:4px;
+}
+.ds-time{font-size:.78rem;font-weight:600;color:var(--muted2);}
+.ds-time-end{font-size:.68rem;color:var(--muted);}
+.ds-timeline{
+  display:flex;flex-direction:column;align-items:center;
+  width:20px;flex-shrink:0;
+}
+.ds-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+.ds-line{width:2px;flex:1;background:var(--border);margin-top:4px;}
+.ds-card{
+  flex:1;border-radius:16px;padding:16px 20px;
+  border:1px solid;
+  transition:transform .2s,filter .2s;
+  cursor:pointer;
+}
+.ds-card:hover{transform:translateX(4px);filter:brightness(1.1);}
+.ds-card-code{font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;margin-bottom:4px;}
+.ds-card-name{font-size:.82rem;opacity:.75;line-height:1.5;}
+.ds-card-meta{
+  display:flex;gap:12px;margin-top:10px;flex-wrap:wrap;
+}
+.ds-meta-chip{
+  font-size:.68rem;padding:3px 10px;border-radius:20px;
+  background:rgba(255,255,255,.06);
+  color:rgba(255,255,255,.6);
+}
+/* Break row in day view */
+.ds-break{
+  display:flex;gap:16px;align-items:center;
+  padding:12px 0;border-bottom:1px solid var(--border);
+}
+.ds-break-label{
+  font-size:.7rem;text-transform:uppercase;letter-spacing:.14em;
+  color:var(--muted);font-weight:700;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:8px;padding:6px 14px;margin-left:126px;
+}
+.ds-empty{
+  padding:40px;text-align:center;
+  color:var(--muted);font-size:.85rem;
+}
+.ds-empty .e{font-size:2.5rem;margin-bottom:12px;}
+
+/* ── CLASS DETAIL MODAL ── */
+.modal-bg{
+  position:fixed;inset:0;background:rgba(0,0,0,.7);
+  backdrop-filter:blur(8px);z-index:200;
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+.modal-bg.open{display:flex;animation:fadeIn .2s;}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{
+  background:var(--card2);border:1px solid var(--border2);
+  border-radius:24px;width:100%;max-width:440px;
+  padding:32px;animation:popUp .3s cubic-bezier(.16,1,.3,1);
+  position:relative;overflow:hidden;
+}
+.modal-top-bar{position:absolute;top:0;left:0;right:0;height:4px;}
+@keyframes popUp{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+.modal-close{
+  position:absolute;top:14px;right:14px;
+  width:30px;height:30px;border-radius:8px;
+  background:var(--surface);border:1px solid var(--border);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  color:var(--muted);font-size:.85rem;transition:all .2s;
+}
+.modal-close:hover{color:var(--text);}
+.modal-code{
+  font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;margin-bottom:4px;
+}
+.modal-name{font-size:.9rem;color:var(--muted2);margin-bottom:20px;line-height:1.5;}
+.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;}
+.modal-stat{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;padding:14px 16px;
+}
+.modal-stat-label{font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:4px;}
+.modal-stat-val{font-size:.9rem;font-weight:600;}
+.modal-sessions{margin-top:16px;}
+.ms-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:10px;}
+.ms-item{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 0;border-bottom:1px solid var(--border);
+  font-size:.82rem;
+}
+.ms-item:last-child{border-bottom:none;}
+.ms-day{width:80px;color:var(--muted2);font-weight:500;}
+.ms-time{font-size:.78rem;color:var(--muted);}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:960px){
+  .week-grid{grid-template-columns:72px repeat(5,1fr);}
+  .page{padding:24px 16px 60px;}
+  .hero h1{font-size:2rem;}
+  .topbar{padding:0 20px;}
+}
+@media(max-width:700px){
+  #weekView{display:none!important;}
+  #dayView{display:block!important;}
+  .vtbtn[data-view="week"]{display:none;}
+}
+</style>
+<style id="nav-sidebar-css">
+:root{--nsb-w:64px;--nsb-exp:220px;}
+.nsb{position:fixed;top:0;left:0;height:100vh;width:var(--nsb-w);background:#0a0c14;border-right:1px solid #1c2235;display:flex;flex-direction:column;z-index:200;transition:width .3s cubic-bezier(.16,1,.3,1);overflow:hidden;}
+.nsb:hover{width:var(--nsb-exp);}
+.nsb:hover .nsb-lbl,.nsb:hover .nsb-logo-txt,.nsb:hover .nsb-foot-txt{opacity:1;transform:translateX(0);}
+.nsb-logo{height:64px;display:flex;align-items:center;padding:0 16px;gap:10px;border-bottom:1px solid #1c2235;flex-shrink:0;text-decoration:none;}
+.nsb-logo-ico{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#c084fc,#e84a7a);display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0;}
+.nsb-logo-txt{font-family:'Syne',sans-serif;font-size:.88rem;font-weight:900;color:#c084fc;white-space:nowrap;opacity:0;transition:opacity .2s .05s;line-height:1.2;}
+.nsb-logo-txt span{color:#dde2f0;}
+.nsb-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:8px 0;}
+.nsb-item{display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;border-radius:0 12px 12px 0;margin-right:8px;transition:background .15s;position:relative;text-decoration:none;white-space:nowrap;}
+.nsb-item:hover{background:#131720;}
+.nsb-item.active{background:#181e2c;}
+.nsb-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:0 3px 3px 0;background:var(--ni-color,#c084fc);}
+.nsb-ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0;background:#131720;}
+.nsb-item:hover .nsb-ico,.nsb-item.active .nsb-ico{background:#1c2235;}
+.nsb-lbl{font-family:'Instrument Sans',sans-serif;font-size:.79rem;font-weight:500;color:#7a8aaa;opacity:0;transition:opacity .15s,transform .2s;transform:translateX(-6px);}
+.nsb-item.active .nsb-lbl{color:#dde2f0;font-weight:600;}
+.nsb-div{height:1px;background:#1c2235;margin:5px 8px;flex-shrink:0;}
+.nsb-foot{padding:12px 14px;border-top:1px solid #1c2235;display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.nsb-foot-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#c084fc,#4ab8e8);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:.75rem;font-weight:800;color:#0a0c14;flex-shrink:0;}
+.nsb-foot-txt{opacity:0;transition:opacity .15s;white-space:nowrap;line-height:1.3;}
+.nsb-foot-name{font-size:.77rem;font-weight:600;color:#dde2f0;}
+.nsb-foot-role{font-size:.65rem;color:#4e5a78;}
+.nsb-push{margin-left:var(--nsb-w) !important;}
+.nsb-mob-btn{display:none;width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid #1c2235;cursor:pointer;align-items:center;justify-content:center;font-size:1rem;color:#dde2f0;flex-shrink:0;}
+.nsb-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:199;}
+@media(max-width:768px){
+  .nsb{transform:translateX(-100%);width:var(--nsb-exp) !important;transition:transform .3s cubic-bezier(.16,1,.3,1);box-shadow:8px 0 40px rgba(0,0,0,.8);}
+  .nsb.mob-open{transform:translateX(0) !important;}
+  .nsb .nsb-lbl,.nsb .nsb-logo-txt,.nsb .nsb-foot-txt{opacity:1 !important;transform:none !important;}
+  .nsb-push{margin-left:0 !important;}
+  .nsb-mob-btn{display:flex !important;position:relative !important;}
+  .nsb-backdrop.show{display:block;}
+}
+@media(min-width:769px){.nsb-mob-btn{display:none !important;}}
+</style>
+</head>
+<body>
+<div class="nsb-backdrop" id="nsbBack" onclick="nsbClose()"></div>
+<nav class="nsb" id="navSidebar">
+  <a class="nsb-logo" href="index.html"><div class="nsb-logo-ico">💊</div><div class="nsb-logo-txt">Destacado<span> 500L</span></div></a>
+  <div class="nsb-nav">
+    <a class="nsb-item " href="index.html" style="--ni-color:#c084fc;" data-page="index">
+      <div class="nsb-ico">🏠</div><span class="nsb-lbl">Home</span>
+    </a>
+    <div class="nsb-div"></div>
+    <a class="nsb-item " href="course-materials.html" style="--ni-color:#e8834a;" data-page="course-materials">
+      <div class="nsb-ico">📚</div><span class="nsb-lbl">Course Materials</span>
+    </a>
+    <a class="nsb-item active" href="timetable.html" style="--ni-color:#4ab8e8;" data-page="timetable">
+      <div class="nsb-ico">📅</div><span class="nsb-lbl">Timetable</span>
+    </a>
+    <a class="nsb-item " href="assignments.html" style="--ni-color:#e84a7a;" data-page="assignments">
+      <div class="nsb-ico">📝</div><span class="nsb-lbl">Assignments</span>
+    </a>
+    <a class="nsb-item " href="progress-tracker.html" style="--ni-color:#c084fc;" data-page="progress-tracker">
+      <div class="nsb-ico">📊</div><span class="nsb-lbl">Progress Tracker</span>
+    </a>
+    <div class="nsb-div"></div>
+    <a class="nsb-item " href="announcements.html" style="--ni-color:#f5c842;" data-page="announcements">
+      <div class="nsb-ico">📢</div><span class="nsb-lbl">Announcements</span>
+    </a>
+    <a class="nsb-item " href="student-profiles.html" style="--ni-color:#4ae8a0;" data-page="student-profiles">
+      <div class="nsb-ico">👥</div><span class="nsb-lbl">Student Profiles</span>
+    </a>
+    <div class="nsb-div"></div>
+    <a class="nsb-item " href="quiz-bot.html" style="--ni-color:#a78bfa;" data-page="quiz-bot">
+      <div class="nsb-ico">🧠</div><span class="nsb-lbl">Quiz Bot</span>
+    </a>
+    <a class="nsb-item " href="recorded-classes.html" style="--ni-color:#2AABEE;" data-page="recorded-classes">
+      <div class="nsb-ico">🎬</div><span class="nsb-lbl">Recorded Classes</span>
+    </a>
+    <div class="nsb-div"></div>
+    <a class="nsb-item " href="notifications.html" style="--ni-color:#fbbf24;" data-page="notifications">
+      <div class="nsb-ico">🔔</div><span class="nsb-lbl">Notifications</span>
+    </a>
+    <a class="nsb-item " href="gallery.html" style="--ni-color:#f472b6;" data-page="gallery">
+      <div class="nsb-ico">🖼️</div><span class="nsb-lbl">Gallery</span>
+    </a>
+  </div>
+  <div class="nsb-foot">
+    <div class="nsb-foot-av" id="nsbAv">?</div>
+    <div class="nsb-foot-txt"><div class="nsb-foot-name" id="nsbName">—</div><div class="nsb-foot-role" id="nsbRole">Student</div></div>
+  </div>
+</nav>
+
+<!-- CLASS DETAIL MODAL -->
+<div class="modal-bg" id="classModal">
+  <div class="modal" id="modalInner">
+    <div class="modal-top-bar" id="modalTopBar"></div>
+    <div class="modal-close" onclick="closeModal()">✕</div>
+    <div class="modal-code" id="mCode"></div>
+    <div class="modal-name" id="mName"></div>
+    <div class="modal-grid">
+      <div class="modal-stat">
+        <div class="modal-stat-label">Department</div>
+        <div class="modal-stat-val" id="mDept"></div>
+      </div>
+      <div class="modal-stat">
+        <div class="modal-stat-label">Type</div>
+        <div class="modal-stat-val" id="mType"></div>
+      </div>
+      <div class="modal-stat">
+        <div class="modal-stat-label">Weekly Hours</div>
+        <div class="modal-stat-val" id="mHours"></div>
+      </div>
+      <div class="modal-stat">
+        <div class="modal-stat-label">Credit Units</div>
+        <div class="modal-stat-val" id="mCredits"></div>
+      </div>
+    </div>
+    <div class="modal-sessions">
+      <div class="ms-label">All Sessions This Week</div>
+      <div id="mSessions"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <button class="nsb-mob-btn" onclick="nsbToggle()">☰</button>
+  <div class="tb-logo">Destacado<span> 500L</span></div>
+</div>
+
+<div class="page">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-left">
+      <div class="hero-eyebrow">Pharmacy · 500 Level · Semester 1</div>
+      <h1>Class <em>Timetable</em></h1>
+      <div class="hero-sub">Your full weekly schedule — Mon to Fri, 8 AM to 5 PM.<br>Click any class to see full details.</div>
+    </div>
+    <div class="today-card" id="todayCard">
+      <div class="tc-label">Today</div>
+      <div class="tc-day" id="tcDay">—</div>
+      <div class="tc-date" id="tcDate">—</div>
+      <div class="tc-next">
+        <div class="tc-next-label">Next Class</div>
+        <div class="tc-next-class" id="tcNext"><span>No more classes today</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEGEND -->
+  <div class="legend" id="legend"></div>
+
+  <!-- WEEK VIEW -->
+  <div id="weekView">
+    <div class="week-grid" id="weekGrid"></div>
+  </div>
+
+  <!-- DAY VIEW -->
+  <div id="dayView">
+    <div class="day-nav">
+      <div class="day-nav-btn" onclick="shiftDay(-1)">←</div>
+      <div class="day-nav-btn" onclick="shiftDay(1)">→</div>
+      <div class="day-nav-title" id="dayNavTitle">Monday</div>
+      <div class="day-pills" id="dayPills"></div>
+    </div>
+    <div class="day-schedule" id="daySchedule"></div>
+  </div>
+
+</div>
+
+<script>
+// ══════════════════════════
+//  COURSE REGISTRY
+// ══════════════════════════
+const COURSES = {
+  'PCY 513':{
+    code:'PCY 513', name:'Pharmacokinetics',
+    dept:'Pharmacology & Toxicology',
+    color:'#e8834a', type:'Lecture', credits:2,
+  },
+  'PCT 511':{
+    code:'PCT 511', name:'Pharmaceutics I',
+    dept:'Pharmaceutics',
+    color:'#4ae8a0', type:'Lecture', credits:3,
+  },
+  'PCT 512':{
+    code:'PCT 512', name:'Pharmaceutics II',
+    dept:'Pharmaceutics',
+    color:'#2ed88a', type:'Lecture', credits:3,
+  },
+  'CLP 515':{
+    code:'CLP 515', name:'Clinical Pharmacy V',
+    dept:'Clinical Pharmacy',
+    color:'#e84a7a', type:'Lecture', credits:3,
+  },
+  'CLP 511':{
+    code:'CLP 511', name:'Clinical Pharmacy I',
+    dept:'Clinical Pharmacy',
+    color:'#f06090', type:'Lecture', credits:3,
+  },
+  'CLP 513':{
+    code:'CLP 513', name:'Clinical Pharmacy III',
+    dept:'Clinical Pharmacy',
+    color:'#d43a6a', type:'Lecture', credits:3,
+  },
+  'PCL 511':{
+    code:'PCL 511', name:'Pharmacology & Toxicology I',
+    dept:'Pharmacology & Toxicology',
+    color:'#a06de8', type:'Lecture', credits:3,
+  },
+  'PCL 512':{
+    code:'PCL 512', name:'Pharmacology & Toxicology II',
+    dept:'Pharmacology & Toxicology',
+    color:'#8855d4', type:'Lecture', credits:3,
+  },
+  'SAP 511':{
+    code:'SAP 511', name:'Social & Administrative Pharmacy',
+    dept:'Social & Admin Pharmacy',
+    color:'#e8d44a', type:'Lecture', credits:2,
+  },
+  'PHM 511':{
+    code:'PHM 511', name:'Pharmaceutical Microbiology',
+    dept:'Pharmaceutical Microbiology',
+    color:'#4ab8e8', type:'Lecture', credits:3,
+  },
+  'PCH 511':{
+    code:'PCH 511', name:'Pharmaceutical Chemistry',
+    dept:'Pharmaceutical Chemistry',
+    color:'#f0c060', type:'Lecture', credits:3,
+  },
+  'PCT-PCH PRAC':{
+    code:'PCT-PCH', name:'Pharmaceutics–Chemistry Practical',
+    dept:'Pharmaceutics / Pharm Chemistry',
+    color:'#34d399', type:'Practical', credits:1,
+  },
+};
+
+// ══════════════════════════
+//  TIMETABLE DATA
+//  Structure: day → array of {start, end, code, span?}
+//  start/end in hours (8=8am, 9=9am …)
+//  span = number of time slots (default 1 = 1hr)
+// ══════════════════════════
+const TIMETABLE = {
+  Monday:[
+    {start:8, end:10, code:'PCY 513', span:2},
+    {start:10, end:11, code:'PCT 512'},
+    {start:11, end:13, code:'CLP 515', span:2},
+    {start:13, end:14, code:'BREAK'},
+    {start:14, end:16, code:'PCL 511', span:2},
+  ],
+  Tuesday:[
+    {start:8, end:10, code:'PCT 511', span:2},
+    {start:10, end:12, code:'SAP 511', span:2},
+    {start:12, end:13, code:'PHM 511'},
+    {start:13, end:14, code:'BREAK'},
+    {start:14, end:15, code:'CLP 511'},
+    {start:15, end:17, code:'PCT 512', span:2},
+  ],
+  Wednesday:[
+    {start:8, end:9,  code:'PCY 513'},
+    {start:9, end:10, code:'PCL 511'},
+    {start:10, end:11,code:'PCL 512'},
+    {start:11, end:13,code:'PCH 511', span:2},
+    {start:13, end:14,code:'BREAK'},
+    {start:14, end:15,code:'PCT 511'},
+  ],
+  Thursday:[
+    {start:8, end:10, code:'CLP 511', span:2},
+    {start:10, end:11,code:'PCY 513'},
+    {start:11, end:13,code:'PHM 511', span:2},
+    {start:13, end:14,code:'BREAK'},
+    {start:14, end:17,code:'PCT-PCH PRAC', span:3},
+  ],
+  Friday:[
+    {start:8, end:9,  code:'SAP 511'},
+    {start:9, end:11, code:'CLP 513', span:2},
+    {start:11, end:12,code:'PCL 512'},
+    {start:13, end:14,code:'BREAK'},
+  ],
+};
+
+const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday'];
+const TIME_SLOTS = [8,9,10,11,12,13,14,15,16]; // 8am–4pm (last slot ends at 5)
+const TIME_LABELS = ['8–9','9–10','10–11','11–12','12–1','1–2','2–3','3–4','4–5'];
+
+// ══════════════════════════
+//  STATE
+// ══════════════════════════
+let currentView = 'week';
+let currentDayIdx = 0;
+
+// ══════════════════════════
+//  INIT
+// ══════════════════════════
+window.onload = () => {
+  setTodayCard();
+  renderLegend();
+  renderWeekView();
+  renderDayPills();
+  renderDayView();
+};
+
+// ══════════════════════════
+//  TODAY CARD
+// ══════════════════════════
+function setTodayCard(){
+  const now = new Date();
+  const dayName = now.toLocaleDateString('en-GB',{weekday:'long'});
+  const dateStr = now.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('tcDay').textContent = dayName;
+  document.getElementById('tcDate').textContent = dateStr;
+
+  // Set currentDayIdx to today if weekday
+  const idx = DAYS.indexOf(dayName);
+  if(idx !== -1) currentDayIdx = idx;
+
+  // Find next class
+  const todaySchedule = TIMETABLE[dayName] || [];
+  const currentHour = now.getHours() + now.getMinutes()/60;
+  const next = todaySchedule.find(c => c.code !== 'BREAK' && c.start > currentHour);
+  const nextEl = document.getElementById('tcNext');
+  if(next){
+    const c = COURSES[next.code];
+    nextEl.innerHTML = `<span class="tc-dot" style="background:${c?.color||'#fff'}"></span>
+      <span style="color:${c?.color||'var(--text)'};">${next.code}</span>
+      <span style="color:var(--muted2);font-size:.75rem;">at ${next.start}:00</span>`;
+  } else {
+    nextEl.textContent = 'No more classes today';
+  }
+}
+
+// ══════════════════════════
+//  LEGEND
+// ══════════════════════════
+function renderLegend(){
+  const seen = new Set();
+  const items = [];
+  Object.values(TIMETABLE).forEach(day=>{
+    day.forEach(slot=>{
+      if(slot.code!=='BREAK' && !seen.has(slot.code)){
+        seen.add(slot.code);
+        items.push(COURSES[slot.code]);
+      }
+    });
+  });
+  document.getElementById('legend').innerHTML = items.map(c=>`
+    <div class="leg-item" style="color:${c.color};border-color:${c.color}33;background:${c.color}0d;"
+      onclick="showCourseModal('${c.code}')">
+      <div class="leg-dot" style="background:${c.color};"></div>
+      ${c.code}
+    </div>`).join('');
+}
+
+// ══════════════════════════
+//  WEEK VIEW
+// ══════════════════════════
+function renderWeekView(){
+  const grid = document.getElementById('weekGrid');
+  const today = new Date().toLocaleDateString('en-GB',{weekday:'long'});
+  let html = '';
+
+  // Corner + day headers
+  html += `<div class="wg-corner">Time</div>`;
+  DAYS.forEach(d=>{
+    const isToday = d===today;
+    html += `<div class="wg-day-header${isToday?' today':''}">
+      <div class="wg-day-name">${d.slice(0,3)}</div>
+      ${isToday?'<div class="wg-today-badge">Today</div>':''}
+    </div>`;
+  });
+
+  // Build a grid map: day → time → slot info
+  // to handle spanning
+  const occupied = {}; // "day_time" → true (skip rendering)
+  DAYS.forEach(d=>{
+    (TIMETABLE[d]||[]).forEach(slot=>{
+      const span = slot.span||1;
+      for(let i=1;i<span;i++){
+        occupied[`${d}_${slot.start+i}`] = true;
+      }
+    });
+  });
+
+  // Time rows
+  TIME_SLOTS.forEach((hour, rowIdx)=>{
+    const isLast = rowIdx === TIME_SLOTS.length-1;
+    html += `<div class="wg-time${isLast?' last':''}">${TIME_LABELS[rowIdx]}</div>`;
+
+    DAYS.forEach(day=>{
+      const isToday = day===today;
+      // Skip if occupied by a spanning slot
+      if(occupied[`${day}_${hour}`]){
+        return; // grid handles it via span
+      }
+
+      const slot = (TIMETABLE[day]||[]).find(s=>s.start===hour);
+      if(!slot){
+        html += `<div class="wg-cell${isToday?' today-col':''}"></div>`;
+        return;
+      }
+      if(slot.code==='BREAK'){
+        const span = slot.span||1;
+        html += `<div class="break-cell${isToday?' today-col':''}" style="grid-row:span ${span};">
+          <div class="break-label">Break</div>
+        </div>`;
+        return;
+      }
+      const c = COURSES[slot.code];
+      const span = slot.span||1;
+      const timeLabel = `${slot.start}:00–${slot.end}:00`;
+      html += `<div class="wg-cell${isToday?' today-col':''}" style="grid-row:span ${span};">
+        <div class="class-pill" style="background:${c.color}18;border:1px solid ${c.color}44;"
+          onclick="showCourseModal('${slot.code}')">
+          <div class="cp-code" style="color:${c.color};">${c.code}</div>
+          <div class="cp-name">${c.name}</div>
+          <div class="cp-time">${timeLabel}</div>
+        </div>
+      </div>`;
+    });
+  });
+
+  grid.innerHTML = html;
+}
+
+// ══════════════════════════
+//  DAY VIEW
+// ══════════════════════════
+function renderDayPills(){
+  document.getElementById('dayPills').innerHTML = DAYS.map((d,i)=>`
+    <button class="day-pill${i===currentDayIdx?' active':''}" onclick="setDay(${i})">${d.slice(0,3)}</button>
+  `).join('');
+}
+
+function renderDayView(){
+  const day = DAYS[currentDayIdx];
+  document.getElementById('dayNavTitle').textContent = day;
+  const schedule = TIMETABLE[day]||[];
+
+  if(!schedule.length){
+    document.getElementById('daySchedule').innerHTML=`<div class="ds-empty"><div class="e">??</div>No classes scheduled for ${day}!</div>`;
+    return;
+  }
+
+  let html = '';
+  schedule.forEach((slot,i)=>{
+    if(slot.code==='BREAK'){
+      html += `<div class="ds-break" style="animation-delay:${i*0.05}s;">
+        <div class="ds-break-label">☕ Break — ${slot.start}:00–${slot.end}:00</div>
+      </div>`;
+      return;
+    }
+    const c = COURSES[slot.code];
+    const timeStr = `${slot.start}:00`;
+    const timeEnd = `${slot.end}:00`;
+    const hrs = slot.end-slot.start;
+    html += `<div class="ds-row" style="animation-delay:${i*0.06}s;">
+      <div class="ds-time-col">
+        <div class="ds-time">${timeStr}</div>
+        <div class="ds-time-end">${timeEnd}</div>
+      </div>
+      <div class="ds-timeline">
+        <div class="ds-dot" style="background:${c.color};box-shadow:0 0 8px ${c.color}66;"></div>
+        <div class="ds-line" style="background:linear-gradient(${c.color}44,transparent);"></div>
+      </div>
+      <div class="ds-card" style="background:${c.color}10;border-color:${c.color}30;"
+        onclick="showCourseModal('${c.code}')">
+        <div class="ds-card-code" style="color:${c.color};">${c.code}</div>
+        <div class="ds-card-name">${c.name}</div>
+        <div class="ds-card-meta">
+          <span class="ds-meta-chip">${c.dept}</span>
+          <span class="ds-meta-chip">${hrs}hr${hrs>1?'s':''}</span>
+          <span class="ds-meta-chip">${c.type}</span>
+        </div>
+      </div>
+    </div>`;
+  });
+
+  document.getElementById('daySchedule').innerHTML = html;
+}
+
+function setDay(idx){
+  currentDayIdx = idx;
+  renderDayPills();
+  renderDayView();
+}
+function shiftDay(dir){
+  currentDayIdx = (currentDayIdx + dir + 5) % 5;
+  renderDayPills();
+  renderDayView();
+}
+
+// ══════════════════════════
+//  VIEW TOGGLE
+// ══════════════════════════
+function setView(view, btn){
+  currentView = view;
+  document.querySelectorAll('.vtbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('weekView').style.display = view==='week'?'block':'none';
+  document.getElementById('dayView').style.display = view==='day'?'block':'none';
+}
+
+// ══════════════════════════
+//  COURSE MODAL
+// ══════════════════════════
+function showCourseModal(code){
+  const c = COURSES[code];
+  if(!c) return;
+  document.getElementById('mCode').textContent = c.code;
+  document.getElementById('mCode').style.color = c.color;
+  document.getElementById('mName').textContent = c.name;
+  document.getElementById('mDept').textContent = c.dept;
+  document.getElementById('mType').textContent = c.type;
+  document.getElementById('modalTopBar').style.background = c.color;
+
+  // Count weekly hours
+  let hrs = 0;
+  const sessions = [];
+  DAYS.forEach(day=>{
+    (TIMETABLE[day]||[]).forEach(slot=>{
+      if(slot.code===code){
+        hrs += (slot.end-slot.start);
+        sessions.push({day, start:slot.start, end:slot.end});
+      }
+    });
+  });
+  document.getElementById('mHours').textContent = hrs + ' hrs/week';
+  document.getElementById('mCredits').textContent = c.credits + ' units';
+
+  document.getElementById('mSessions').innerHTML = sessions.map(s=>`
+    <div class="ms-item">
+      <span class="ms-day">${s.day}</span>
+      <span class="ms-time">${s.start}:00 – ${s.end}:00</span>
+      <span style="margin-left:auto;font-size:.7rem;color:${c.color};">${s.end-s.start}hr${s.end-s.start>1?'s':''}</span>
+    </div>`).join('') || '<div style="color:var(--muted);font-size:.8rem;">No sessions found</div>';
+
+  document.getElementById('classModal').classList.add('open');
+}
+function closeModal(){
+  document.getElementById('classModal').classList.remove('open');
+}
+// Close on backdrop click
+document.getElementById('classModal').addEventListener('click',function(e){
+  if(e.target===this) closeModal();
+});
+</script>
+<script id="nav-sidebar-js">
+(function(){
+  try{
+    const u=JSON.parse(localStorage.getItem('eq_auth_user')||'{}');
+    const name=u.name||u.email||'';
+    const initials=name.split(' ').map(n=>n[0]).slice(0,2).join('').toUpperCase()||'?';
+    const el=document.getElementById('nsbAv');
+    const nl=document.getElementById('nsbName');
+    const rl=document.getElementById('nsbRole');
+    if(el)el.textContent=initials;
+    if(nl)nl.textContent=name.split(' ')[0]||name;
+    if(rl){rl.textContent=u.role==='admin'?'⚡ Admin':'🎓 Student';if(u.role==='admin'&&el)el.style.background='linear-gradient(135deg,#f5c842,#e8834a)';}
+  }catch(e){}
+  document.body.classList.add('nsb-push');
+  window.nsbToggle=function(){document.getElementById('navSidebar').classList.toggle('mob-open');document.getElementById('nsbBack').classList.toggle('show');};
+  window.nsbClose=function(){document.getElementById('navSidebar').classList.remove('mob-open');document.getElementById('nsbBack').classList.remove('show');};
+})();
+</script>
+</body>
+</html>

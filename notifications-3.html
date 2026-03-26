@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0"/>
+<title>Destacado 500L Hub — Notifications</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800;900&family=Instrument+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#07090f;--surface:#0d1018;--card:#131720;--card2:#181e2c;
+  --border:#1c2235;--border2:#252e45;--text:#dde2f0;--muted:#4e5a78;--muted2:#7a8aaa;
+  --accent:#fbbf24;--green:#4ade80;--red:#f87171;--blue:#38bdf8;--violet:#a78bfa;--rose:#f472b6;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Instrument Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:.02;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+
+/* TOPBAR */
+.topbar{height:64px;background:rgba(7,9,15,.97);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 40px;gap:16px;position:sticky;top:0;z-index:50;}
+.tb-logo{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:900;color:var(--accent);}
+.tb-logo span{color:var(--text);}
+.tb-div{width:1px;height:20px;background:var(--border2);}
+.tb-title{font-size:.83rem;color:var(--muted2);flex:1;}
+.tb-actions{display:flex;align-items:center;gap:10px;}
+.tb-btn{padding:7px 14px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--muted2);cursor:pointer;font-size:.76rem;font-family:'Instrument Sans',sans-serif;transition:all .2s;}
+.tb-btn:hover{border-color:var(--border2);color:var(--text);}
+.tb-btn.primary{background:var(--accent);border-color:var(--accent);color:#0a0c14;font-weight:700;}
+.tb-btn.primary:hover{filter:brightness(1.1);}
+
+.wrap{max-width:760px;margin:0 auto;padding:40px 32px 80px;}
+
+/* HERO */
+.eyebrow{font-size:.68rem;text-transform:uppercase;letter-spacing:.2em;color:var(--accent);font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.eyebrow::before{content:'';display:inline-block;width:18px;height:2px;background:var(--accent);}
+.hero-h1{font-family:'Syne',sans-serif;font-size:2.6rem;font-weight:900;line-height:1;letter-spacing:-1.5px;margin-bottom:10px;}
+.hero-h1 em{font-style:normal;color:var(--accent);}
+.hero-sub{font-size:.88rem;color:var(--muted2);line-height:1.7;margin-bottom:32px;}
+
+/* STATS */
+.stats-row{display:flex;background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:28px;}
+.si{flex:1;padding:14px 18px;text-align:center;border-right:1px solid var(--border);}
+.si:last-child{border-right:none;}
+.si-v{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;margin-bottom:2px;}
+.si-l{font-size:.66rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);}
+
+/* FILTER BAR */
+.filter-bar{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap;}
+.fb{padding:7px 14px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted2);cursor:pointer;font-size:.76rem;font-weight:600;font-family:'Instrument Sans',sans-serif;transition:all .2s;}
+.fb.active{background:var(--accent);border-color:var(--accent);color:#0a0c14;}
+.fb:hover:not(.active){border-color:var(--border2);color:var(--text);}
+
+/* NOTIFICATION CARDS */
+.notif-feed{display:flex;flex-direction:column;gap:0;}
+
+.notif-item{
+  display:flex;align-items:flex-start;gap:14px;
+  padding:18px 20px;
+  border-bottom:1px solid var(--border);
+  transition:background .15s;cursor:pointer;
+  position:relative;
+  animation:slideIn .3s cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes slideIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+.notif-item:first-child{border-radius:18px 18px 0 0;}
+.notif-item:last-child{border-bottom:none;border-radius:0 0 18px 18px;}
+.notif-item:only-child{border-radius:18px;}
+.notif-item:hover{background:var(--surface);}
+.notif-item.unread{background:rgba(251,191,36,.03);}
+.notif-item.unread::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:0 2px 2px 0;background:var(--notif-color,var(--accent));}
+
+.notif-icon-wrap{
+  width:40px;height:40px;border-radius:13px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;flex-shrink:0;
+}
+
+.notif-body{flex:1;min-width:0;}
+.notif-title{font-size:.88rem;font-weight:600;margin-bottom:4px;line-height:1.4;}
+.notif-desc{font-size:.78rem;color:var(--muted2);line-height:1.5;margin-bottom:6px;}
+.notif-meta{display:flex;align-items:center;gap:10px;}
+.notif-time{font-size:.7rem;color:var(--muted);}
+.notif-source{font-size:.7rem;padding:2px 8px;border-radius:20px;font-weight:600;border:1px solid;}
+
+.notif-unread-dot{
+  width:8px;height:8px;border-radius:50%;
+  flex-shrink:0;margin-top:6px;
+}
+
+/* Feed wrapper with border */
+.feed-wrap{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:18px;
+  overflow:hidden;
+}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:64px 32px;}
+.empty-ico{font-size:3rem;margin-bottom:14px;}
+.empty-ttl{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;margin-bottom:8px;}
+.empty-sub{font-size:.83rem;color:var(--muted2);line-height:1.6;}
+
+/* TOAST */
+#toast{position:fixed;bottom:24px;right:24px;background:var(--card2);border:1px solid var(--border2);border-radius:14px;padding:12px 18px;display:none;align-items:center;gap:10px;font-size:.82rem;z-index:500;box-shadow:0 12px 40px rgba(0,0,0,.6);}
+#toast.show{display:flex;animation:slideIn .3s;}
+
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+@media(max-width:768px){.wrap{padding:24px 16px 60px;}.hero-h1{font-size:2rem;}.topbar{padding:0 16px;gap:10px;}.filter-bar{gap:6px;}.fb{padding:6px 11px;font-size:.72rem;}}
+</style>
+
+<style id="nav-sidebar-css">
+/* ══ NAVIGATION SIDEBAR ══════════════════════════ */
+:root{ --nsb-w:64px; --nsb-exp:220px; }
+
+.nsb{
+  position:fixed;top:0;left:0;height:100vh;
+  width:var(--nsb-w);
+  background:#0a0c14;
+  border-right:1px solid #1c2235;
+  display:flex;flex-direction:column;
+  z-index:200;
+  transition:width .3s cubic-bezier(.16,1,.3,1);
+  overflow:hidden;
+}
+.nsb:hover{ width:var(--nsb-exp); }
+.nsb:hover .nsb-lbl{ opacity:1; transform:translateX(0); }
+.nsb:hover .nsb-logo-txt{ opacity:1; }
+.nsb:hover .nsb-foot-txt{ opacity:1; }
+
+/* Logo */
+.nsb-logo{
+  height:64px;display:flex;align-items:center;
+  padding:0 16px;gap:10px;
+  border-bottom:1px solid #1c2235;
+  flex-shrink:0;cursor:pointer;
+  text-decoration:none;
+}
+.nsb-logo-ico{
+  width:32px;height:32px;border-radius:10px;
+  background:linear-gradient(135deg,#c084fc,#e84a7a);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.95rem;flex-shrink:0;
+}
+.nsb-logo-txt{
+  font-family:'Syne',sans-serif;font-size:.88rem;font-weight:900;
+  color:#c084fc;white-space:nowrap;opacity:0;
+  transition:opacity .2s .05s;line-height:1.2;
+}
+.nsb-logo-txt span{ color:#dde2f0; }
+
+/* Nav items */
+.nsb-nav{ flex:1;overflow-y:auto;overflow-x:hidden;padding:8px 0; }
+.nsb-nav::-webkit-scrollbar{ width:2px; }
+.nsb-nav::-webkit-scrollbar-thumb{ background:#1c2235; }
+
+.nsb-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 16px;cursor:pointer;
+  border-radius:0 12px 12px 0;margin-right:8px;
+  transition:background .15s;position:relative;
+  text-decoration:none;white-space:nowrap;
+}
+.nsb-item:hover{ background:#131720; }
+.nsb-item.active{
+  background:#181e2c;
+}
+.nsb-item.active::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;
+  width:3px;border-radius:0 3px 3px 0;
+  background:var(--ni-color,#c084fc);
+}
+.nsb-ico{
+  width:34px;height:34px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.95rem;flex-shrink:0;
+  background:#131720;transition:background .15s;
+}
+.nsb-item:hover .nsb-ico,.nsb-item.active .nsb-ico{ background:#1c2235; }
+.nsb-lbl{
+  font-family:'Instrument Sans',sans-serif;
+  font-size:.79rem;font-weight:500;color:#7a8aaa;
+  opacity:0;transition:opacity .15s,transform .2s;
+  transform:translateX(-6px);
+}
+.nsb-item.active .nsb-lbl{ color:#dde2f0;font-weight:600; }
+.nsb-div{ height:1px;background:#1c2235;margin:5px 8px;flex-shrink:0; }
+
+/* Footer */
+.nsb-foot{
+  padding:12px 14px;border-top:1px solid #1c2235;
+  display:flex;align-items:center;gap:10px;flex-shrink:0;
+}
+.nsb-foot-av{
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,#c084fc,#4ab8e8);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-size:.75rem;font-weight:800;
+  color:#0a0c14;flex-shrink:0;cursor:pointer;
+}
+.nsb-foot-txt{
+  opacity:0;transition:opacity .15s;white-space:nowrap;
+  line-height:1.3;
+}
+.nsb-foot-name{ font-size:.77rem;font-weight:600;color:#dde2f0; }
+.nsb-foot-role{ font-size:.65rem;color:#4e5a78; }
+
+/* Push page content right */
+.nsb-push{ margin-left:var(--nsb-w) !important; }
+
+/* Mobile */
+.nsb-mob-btn{
+  display:none;
+  width:36px;height:36px;border-radius:10px;
+  background:rgba(255,255,255,.06);border:1px solid #1c2235;
+  cursor:pointer;align-items:center;
+  justify-content:center;font-size:1rem;color:#dde2f0;
+  flex-shrink:0;
+}
+.nsb-backdrop{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.7);z-index:199;
+}
+@media(max-width:768px){
+  .nsb{
+    transform:translateX(-100%);
+    width:var(--nsb-exp) !important;
+    transition:transform .3s cubic-bezier(.16,1,.3,1);
+    box-shadow:8px 0 40px rgba(0,0,0,.8);
+  }
+  .nsb.mob-open{ transform:translateX(0) !important; }
+  .nsb .nsb-lbl{ opacity:1 !important; transform:none !important; }
+  .nsb .nsb-logo-txt{ opacity:1 !important; }
+  .nsb .nsb-foot-txt{ opacity:1 !important; }
+  .nsb-push{ margin-left:0 !important; }
+  .nsb-mob-btn{ display:flex !important;position:relative !important; }
+  .nsb-backdrop.show{ display:block; }
+  .topbar{ padding-left:12px !important; }
+}
+@media(min-width:769px){
+  .nsb-mob-btn{ display:none !important; }
+}
+</style>
+
+
+<style id="global-mobile-fix">
+/* ══════════════════════════════════════════════
+   GLOBAL MOBILE FIX — All Screens ≤768px
+   Ensures full compatibility on all phones
+══════════════════════════════════════════════ */
+
+/* Base resets */
+html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+* { word-break:break-word; }
+img, video { max-width:100%; height:auto; }
+
+@media(max-width:768px){
+
+  /* ── BODY & LAYOUT ── */
+  body { overflow-x:hidden !important; font-size:15px; }
+  .nsb-push { margin-left:0 !important; }
+
+  /* ── TOPBAR ── */
+  .topbar, .tb-topbar, .pg-topbar, .section-topbar {
+    padding:0 12px !important;
+    height:56px !important;
+    gap:8px !important;
+    flex-wrap:nowrap !important;
+  }
+  .tb-logo, .tb-logo { font-size:1rem !important; }
+  .tb-title, .tb-section { font-size:.75rem !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:160px; }
+  .tb-search, .search-wrap { display:none !important; }
+
+  /* ── HERO / HEADINGS ── */
+  .hero h1, .home-h1, .hero-h1, .setup-h1, .sh-h1,
+  .masthead h1, .hero-greeting {
+    font-size:1.8rem !important;
+    letter-spacing:-0.5px !important;
+    line-height:1.1 !important;
+  }
+  .hero-greeting { font-size:2rem !important; }
+  .hero p, .hero-sub, .sh-sub, .setup-sub { font-size:.85rem !important; }
+  .hero, .home-body, .page, .wrap, .content {
+    padding-left:14px !important;
+    padding-right:14px !important;
+  }
+
+  /* ── GRIDS → SINGLE COLUMN ── */
+  .dept-grid,
+  .home-grid,
+  .hgrid,
+  .nav-grid,
+  .options-row,
+  .opts-row,
+  .cf-row,
+  .m-row,
+  .mf-row,
+  .media-zones,
+  .alf-grid,
+  .res-grid,
+  .r-grid,
+  .how-grid {
+    grid-template-columns:1fr !important;
+    gap:10px !important;
+  }
+
+  /* ── 2-COL GRIDS ── */
+  .stats-row,
+  .ov-grid,
+  .overview-grid,
+  .hero-stats,
+  .course-grid,
+  .res-stats,
+  .home-stats { 
+    grid-template-columns:repeat(2,1fr) !important;
+    flex-wrap:wrap;
+  }
+  /* stats-row as flex */
+  .stats-row { display:grid !important; }
+  .hero-stats { display:grid !important; grid-template-columns:repeat(2,1fr) !important; }
+  .hs-item, .si { border-right:none !important; border-bottom:1px solid #1c2235 !important; }
+  .hs-item:nth-child(odd), .si:nth-child(odd) { border-right:1px solid #1c2235 !important; }
+  .hs-item:last-child, .si:last-child, 
+  .hs-item:nth-last-child(-n+2):nth-child(odd),
+  .si:nth-last-child(-n+2):nth-child(odd) { border-bottom:none !important; }
+
+  /* ── STUDENT PROFILES GRID ── */
+  .students-grid, .course-grid {
+    grid-template-columns:repeat(2,1fr) !important;
+    gap:10px !important;
+  }
+  .s-card { padding:14px 10px 12px !important; }
+  .s-avatar { width:56px !important; height:56px !important; }
+  .s-name { font-size:.76rem !important; }
+  .s-matric { font-size:.64rem !important; }
+
+  /* ── GALLERY GRID ── */
+  .gallery-grid { columns:2 !important; column-gap:8px !important; }
+  .gallery-item { margin-bottom:8px !important; }
+
+  /* ── CARDS ── */
+  .home-card, .hcard, .nav-card {
+    padding:16px 14px !important;
+  }
+  .hcard-desc, .nc-desc { display:none !important; }
+  .nc-icon-wrap, .hcard-icon { 
+    width:40px !important; height:40px !important; 
+    font-size:1.2rem !important; margin-bottom:10px !important;
+  }
+
+  /* ── TIMETABLE ── */
+  .week-grid {
+    grid-template-columns:44px repeat(5,1fr) !important;
+    font-size:.58rem !important;
+  }
+  .cp-name, .cp-lect { display:none !important; }
+  .cp-code { font-size:.6rem !important; }
+  .cell { padding:2px !important; min-height:36px !important; }
+  .view-toggle { gap:6px !important; }
+
+  /* ── ASSIGNMENTS ── */
+  .asgn-inner { padding:14px !important; }
+  .asgn-footer, .asgn-links { 
+    flex-direction:column !important; 
+    align-items:flex-start !important;
+    gap:8px !important;
+  }
+  .asgn-links { margin-left:0 !important; }
+  .countdown-display { flex-wrap:wrap !important; gap:6px !important; }
+  .cd-block { min-width:44px !important; padding:8px 6px !important; }
+  .cd-val { font-size:1.3rem !important; }
+
+  /* ── PROGRESS TRACKER ── */
+  .sem-box { padding:18px !important; }
+  .cpc-pw { display:none !important; }
+  .weeks-row, .sem-weeks-row { gap:4px !important; flex-wrap:wrap !important; }
+  .wp, .sw { width:34px !important; height:34px !important; }
+  .wn, .sw { font-size:.7rem !important; }
+  .sem-top { flex-direction:column !important; gap:12px !important; }
+  .week-big { font-size:2.5rem !important; }
+  .cpc-hdr { padding:12px 14px !important; gap:10px !important; flex-wrap:wrap !important; }
+  .cpc-body { padding:4px 14px 16px !important; }
+  .topic-row { padding:10px 14px !important; font-size:.82rem !important; }
+
+  /* ── ANNOUNCEMENTS ── */
+  .ann-body { padding:16px !important; }
+  .ann-title { font-size:1.05rem !important; line-height:1.3 !important; }
+  .ann-head, .ann-footer { flex-direction:column !important; gap:8px !important; align-items:flex-start !important; }
+  .ann-meta-chips { flex-wrap:wrap !important; }
+  .admin-bar { margin-left:0 !important; flex-wrap:wrap !important; }
+  .stats-strip { flex-wrap:wrap !important; }
+  .ss-item { min-width:45% !important; }
+  .masthead h1 { font-size:2rem !important; }
+
+  /* ── QUIZ BOT ── */
+  .course-grid { grid-template-columns:repeat(2,1fr) !important; }
+  .q-text { font-size:1rem !important; }
+  .opt, .opt-row { padding:12px 14px !important; font-size:.85rem !important; }
+  .score-ring, .s-ring { width:110px !important; height:110px !important; }
+  .score-pct, .s-pct { font-size:1.6rem !important; }
+
+  /* ── MODALS ── */
+  .modal-bg, .modal-overlay {
+    padding:0 !important;
+    align-items:flex-end !important;
+  }
+  .modal, .compose-modal, .add-modal, .t-modal,
+  .add-link-form, .upload-modal {
+    border-radius:20px 20px 0 0 !important;
+    max-width:100% !important;
+    max-height:88vh !important;
+    overflow-y:auto !important;
+    padding:20px 16px 28px !important;
+  }
+  .modal-overlay .modal {
+    border-radius:20px 20px 0 0 !important;
+  }
+
+  /* ── FILTER BARS ── */
+  .filter-bar, .controls { 
+    gap:6px !important; 
+    flex-wrap:wrap !important;
+  }
+  .fb, .filter-btn, .chip, .opt-chip {
+    padding:6px 10px !important;
+    font-size:.72rem !important;
+  }
+
+  /* ── NOTIFICATIONS ── */
+  .notif-item { padding:13px 14px !important; }
+  .fi-icon, .notif-icon-wrap { width:34px !important; height:34px !important; }
+  .tb-actions { gap:6px !important; }
+  .tb-btn { padding:6px 10px !important; font-size:.72rem !important; }
+
+  /* ── GALLERY ── */
+  .slideshow { height:240px !important; }
+  .ss-title { font-size:1.1rem !important; }
+  .ss-info { padding:16px !important; }
+  .ss-dots { right:16px !important; bottom:12px !important; }
+  .ss-counter { right:16px !important; top:12px !important; font-size:.65rem !important; }
+
+  /* ── RECORDED CLASSES ── */
+  .tg-hero { flex-direction:column !important; text-align:center !important; padding:24px 18px !important; gap:16px !important; }
+  .tg-icon-big { width:64px !important; height:64px !important; font-size:1.8rem !important; }
+  .how-grid { grid-template-columns:1fr !important; }
+
+  /* ── ACTIVITY FEED (home) ── */
+  .activity-wrap { 
+    grid-template-columns:1fr !important; 
+    padding:0 14px !important;
+  }
+  .sem-weeks-row { gap:4px !important; }
+
+  /* ── FOOTER ── */
+  .footer { padding:20px 14px !important; font-size:.72rem !important; }
+
+  /* ── HIDE non-essential elements ── */
+  .eyebrow::before, .sh-eyebrow::before { display:none !important; }
+  
+  /* ── BUTTON SIZES ── */
+  .start-btn, .submit-btn, .tg-btn { 
+    padding:13px !important; 
+    font-size:.9rem !important;
+  }
+  
+  /* ── COURSE MATERIALS ── */
+  .dept-header { padding:18px 16px 14px !important; }
+  .dept-footer { padding:10px 16px !important; }
+  .dept-name { font-size:.88rem !important; }
+  .inner-tab { padding:10px 12px !important; font-size:.76rem !important; }
+  .file-item { padding:11px 14px !important; gap:10px !important; }
+  .file-name { font-size:.82rem !important; }
+  .subsection-header { flex-direction:column !important; align-items:flex-start !important; gap:8px !important; }
+
+  /* ── PROFILE MODAL ── */
+  .modal-body { padding:50px 20px 22px !important; }
+  .modal-info-grid { grid-template-columns:1fr 1fr !important; }
+  .modal-actions { flex-wrap:wrap !important; justify-content:center !important; }
+
+  /* ── ENSURE ALL TEXT READABLE ── */
+  p, div, span, label { max-width:100%; }
+  pre, code { white-space:pre-wrap !important; word-break:break-all !important; }
+}
+
+/* ── SMALL PHONES (≤380px) ── */
+@media(max-width:380px){
+  .hero-greeting { font-size:1.6rem !important; }
+  .hero h1, .home-h1 { font-size:1.5rem !important; }
+  .students-grid, .course-grid { grid-template-columns:repeat(2,1fr) !important; }
+  .gallery-grid { columns:1 !important; }
+  .week-grid { font-size:.52rem !important; }
+  .cd-val { font-size:1.1rem !important; }
+  .home-stats, .hero-stats { grid-template-columns:repeat(2,1fr) !important; }
+  .tb-logo { font-size:.9rem !important; }
+}
+</style>
+
+
+<style id="vertical-fix">
+/* ══ FORCE VERTICAL LAYOUT ON ALL PHONES ══ */
+html, body {
+  overflow-x: hidden !important;
+  max-width: 100vw !important;
+}
+* {
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+/* Override any element that could cause horizontal scroll */
+img, video, canvas, iframe, table {
+  max-width: 100% !important;
+  height: auto !important;
+}
+
+@media(max-width: 768px) {
+
+  /* Every flex container — go vertical */
+  .topbar, .tb-topbar, .section-topbar {
+    flex-wrap: nowrap !important;
+    overflow: hidden !important;
+  }
+
+  /* Every grid — single column */
+  .dept-grid, .home-grid, .hgrid, .nav-grid,
+  .options-row, .opts-row, .cf-row, .m-row, .mf-row,
+  .media-zones, .alf-grid, .how-grid,
+  .replay-row, .asgn-cols, .two-col,
+  .modal-info-grid, .field-row, .mf-row {
+    grid-template-columns: 1fr !important;
+    display: grid !important;
+  }
+
+  /* Stats rows — 2 col max */
+  .stats-row, .ov-grid, .overview-grid,
+  .res-grid, .r-grid, .hero-stats, .home-stats,
+  .course-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    display: grid !important;
+  }
+
+  /* Stats row borders — clean 2-col layout */
+  .stats-row > *, .ov-grid > * {
+    border-right: none !important;
+    border-bottom: 1px solid #1c2235 !important;
+  }
+  .stats-row > *:nth-child(odd), .ov-grid > *:nth-child(odd) {
+    border-right: 1px solid #1c2235 !important;
+  }
+  .stats-row > *:last-child, .stats-row > *:nth-last-child(-n+2),
+  .ov-grid > *:last-child, .ov-grid > *:nth-last-child(-n+2) {
+    border-bottom: none !important;
+  }
+
+  /* Student profiles — 2 col */
+  .students-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  /* Gallery masonry — 2 col */
+  .gallery-grid { columns: 2 !important; column-gap: 8px !important; }
+
+  /* Flex rows → vertical stack */
+  .asgn-footer, .asgn-links, .ann-head, .ann-footer,
+  .admin-bar, .act-row, .replay-row, .replay-btn-row,
+  .cm-actions, .um-actions, .alf-actions, .modal-actions,
+  .tg-hero, .sem-top, .dept-detail-header,
+  .subsection-header, .tb-actions, .hero-time {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 8px !important;
+  }
+
+  /* Exceptions — keep topbar row */
+  .topbar, .tb-topbar, .section-topbar,
+  .inner-tab-bar, .tab-row, .filter-bar,
+  .view-toggle, .og-chips, .opt-chips,
+  .week-pills, .sem-weeks-row, .weeks-row,
+  .ann-react, .fi-body, .feed-item,
+  .notif-item, .link-card, .file-item,
+  .dept-footer, .hcard-foot, .nc-footer,
+  .back-btn, .hero-eyebrow, .adm-wrap,
+  .adm-on, .adm-off {
+    flex-direction: row !important;
+  }
+
+  /* Modals slide up from bottom */
+  .modal-bg, .modal-overlay {
+    padding: 0 !important;
+    align-items: flex-end !important;
+  }
+  .modal, .compose-modal, .add-modal, .t-modal, .upload-modal {
+    border-radius: 22px 22px 0 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    max-height: 90vh !important;
+    overflow-y: auto !important;
+    margin: 0 !important;
+  }
+
+  /* Timetable — horizontal scroll ONLY for the grid, contained */
+  .timetable-wrap, .week-view-wrap, #weekView {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    max-width: 100vw !important;
+  }
+  .week-grid {
+    min-width: 500px !important;
+    font-size: .58rem !important;
+  }
+  .cp-name { display: none !important; }
+
+  /* All padding/margin normalised */
+  .page, .wrap, .content, .home-body {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+    max-width: 100vw !important;
+  }
+
+  /* All text fits */
+  h1, h2, h3 { word-break: break-word !important; }
+  .ann-title, .q-text, .cpc-title, .nc-title, .hcard-title {
+    word-break: break-word !important;
+    white-space: normal !important;
+  }
+
+  /* Activity wrap on home */
+  .activity-wrap {
+    grid-template-columns: 1fr !important;
+    padding: 0 14px !important;
+  }
+
+  /* Quiz options — stack */
+  .options-row { grid-template-columns: 1fr !important; }
+
+  /* Announcement stats */
+  .stats-strip { flex-wrap: wrap !important; }
+  .ss-item { min-width: 48% !important; border-right: none !important; border-bottom: 1px solid #1c2235 !important; }
+
+  /* Filter bars wrap */
+  .filter-bar, .controls, .fb-space { flex-wrap: wrap !important; }
+
+  /* Topic rows in progress tracker */
+  .cpc-pw { display: none !important; }
+  .cpc-hdr { flex-wrap: wrap !important; gap: 8px !important; padding: 12px 14px !important; }
+
+  /* Buttons full width in modals */
+  .modal .btn-cancel, .modal .btn-upload-confirm,
+  .modal .btn-add, .modal .btn-replay, .modal .btn-new,
+  .um-submit, .um-cancel, .cm-post, .cm-cancel {
+    flex: 1 !important;
+    text-align: center !important;
+    justify-content: center !important;
+  }
+  .modal-actions, .cm-actions, .um-actions, .alf-actions {
+    flex-direction: row !important;
+    gap: 8px !important;
+  }
+}
+
+@media(max-width: 380px) {
+  /* Very small phones */
+  .students-grid, .course-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+  .gallery-grid { columns: 1 !important; }
+  .hero-greeting, .home-h1, .hero-h1 {
+    font-size: 1.5rem !important;
+  }
+  .stats-row, .hero-stats, .home-stats {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+</style>
+
+
+<style id="unified-topbar-css">
+/* ══ UNIFIED TOPBAR — All Pages ══ */
+.topbar {
+  height: 60px;
+  background: rgba(7,9,15,.97);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid #1c2235;
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  width: 100%;
+  box-sizing: border-box;
+}
+/* Hamburger */
+.nsb-mob-btn {
+  flex-shrink: 0;
+  display: none;
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  background: rgba(255,255,255,.06);
+  border: 1px solid #1c2235;
+  cursor: pointer;
+  align-items: center; justify-content: center;
+  font-size: 1rem; color: #dde2f0;
+}
+/* Logo */
+.tb-logo {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #c084fc;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.tb-logo span { color: #dde2f0; }
+/* Divider */
+.tb-div, .tb-divider {
+  width: 1px; height: 20px;
+  background: #252e45;
+  flex-shrink: 0;
+}
+/* Page title */
+.tb-title, .tb-section {
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: .82rem;
+  color: #7a8aaa;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+  min-width: 0;
+}
+/* Spacers */
+.tb-space, .tb-spacer { flex: 1; }
+/* Admin toggle wrappers — all standardised */
+.admin-wrap, .admin-row, .adm-wrap,
+.admin-toggle-wrap, .toggle-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  font-size: .75rem;
+}
+.admin-wrap .loff, .admin-row .loff,
+.adm-wrap .adm-off, .admin-toggle-wrap .label-off,
+.toggle-wrap > span:first-of-type { color: #4e5a78; }
+.admin-wrap .lon, .admin-row .lon,
+.adm-wrap .adm-on, .admin-toggle-wrap .label-on,
+.toggle-wrap > span:last-of-type { color: #c084fc; font-weight: 700; }
+/* Action buttons */
+.tb-btn, .new-asgn-btn, .post-btn, .upload-fab,
+.add-student-btn, .tb-logout {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: .78rem;
+  font-weight: 700;
+  font-family: 'Instrument Sans', sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all .2s;
+}
+/* Search - hidden on mobile */
+.search-wrap, .tb-search {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: #131720;
+  border: 1px solid #1c2235;
+  border-radius: 10px;
+  padding: 7px 12px;
+  flex-shrink: 0;
+}
+.search-wrap input, .tb-search input {
+  background: none; border: none; outline: none;
+  color: #dde2f0; font-size: .8rem;
+  font-family: 'Instrument Sans', sans-serif;
+  width: 140px;
+}
+/* admin-chip */
+.admin-chip {
+  display: flex; align-items: center; gap: 7px;
+  background: rgba(232,131,74,.1);
+  border: 1px solid rgba(232,131,74,.25);
+  border-radius: 20px; padding: 5px 12px 5px 8px;
+  cursor: pointer; font-size: .76rem; font-weight: 600;
+  color: #e8834a; flex-shrink: 0;
+}
+/* Topbar user (index page) */
+.tb-user {
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 10px 5px 5px;
+  border-radius: 12px;
+  background: #131720; border: 1px solid #1c2235;
+  flex-shrink: 0; cursor: pointer;
+}
+.tb-avatar {
+  width: 28px; height: 28px; border-radius: 8px;
+  background: linear-gradient(135deg,#c084fc,#e84a7a);
+  display: flex; align-items: center; justify-content: center;
+  font-size: .72rem; font-weight: 800; color: #fff;
+  flex-shrink: 0;
+}
+.tb-uname { font-size: .76rem; font-weight: 600; color: #dde2f0; max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tb-role  { font-size: .63rem; color: #4e5a78; }
+.tb-notif {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: #131720; border: 1px solid #1c2235;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: .95rem; flex-shrink: 0;
+  position: relative;
+}
+
+/* ══ MOBILE TOPBAR ══════════════════════════════ */
+@media(max-width: 768px) {
+  .topbar {
+    height: 54px !important;
+    padding: 0 10px !important;
+    gap: 8px !important;
+  }
+  /* Show hamburger */
+  .nsb-mob-btn { display: flex !important; }
+
+  /* Logo shrinks slightly */
+  .tb-logo { font-size: .9rem !important; }
+
+  /* Hide search on mobile */
+  .search-wrap, .tb-search { display: none !important; }
+
+  /* Hide dividers on mobile */
+  .tb-div, .tb-divider { display: none !important; }
+
+  /* Hide page subtitle */
+  .tb-title, .tb-section { display: none !important; }
+
+  /* Hide admin text labels — keep just toggle */
+  .admin-wrap .loff, .admin-wrap .lon,
+  .admin-row .loff, .admin-row .lon,
+  .adm-wrap .adm-off, .adm-wrap .adm-on,
+  .admin-toggle-wrap .label-off, .admin-toggle-wrap .label-on,
+  .toggle-wrap > span { display: none !important; }
+
+  /* Admin toggle pill — compact */
+  .admin-wrap, .admin-row, .adm-wrap,
+  .admin-toggle-wrap, .toggle-wrap {
+    gap: 4px !important;
+    background: rgba(192,132,252,.08);
+    border: 1px solid rgba(192,132,252,.2);
+    border-radius: 20px;
+    padding: 4px 8px;
+  }
+
+  /* Admin chip — icon only */
+  .admin-chip { padding: 5px 8px !important; }
+  .admin-chip > span { display: none !important; }
+
+  /* Action buttons — compact */
+  .new-asgn-btn, .post-btn, .upload-fab,
+  .add-student-btn {
+    padding: 7px 10px !important;
+    font-size: .72rem !important;
+  }
+  /* Hide long button text, keep short */
+  .new-asgn-btn span, .post-btn span { display: none !important; }
+
+  /* User block — no name */
+  .tb-uname, .tb-role { display: none !important; }
+  .tb-user { padding: 4px !important; border-radius: 8px !important; }
+
+  /* Notifications bell */
+  .tb-notif { width: 32px !important; height: 32px !important; }
+
+  /* Logout */
+  .tb-logout { padding: 6px 10px !important; font-size: .7rem !important; }
+
+  /* Spacer collapses */
+  .tb-space, .tb-spacer { flex: 1 !important; min-width: 0 !important; }
+}
+</style>
+
+</head>
+<body>
+
+<!-- ══ NAV SIDEBAR ══ -->
+<div class="nsb-backdrop" id="nsbBack" onclick="nsbClose()"></div>
+<nav class="nsb" id="navSidebar">
+  <a class="nsb-logo" href="index.html">
+    <div class="nsb-logo-ico">💊</div>
+    <div class="nsb-logo-txt">Destacado<span> 500L</span></div>
+  </a>
+  <div class="nsb-nav">
+    <a class="nsb-item" href="index.html" style="--ni-color:#c084fc;" data-page="index">
+      <div class="nsb-ico">🏠</div><span class="nsb-lbl">Home</span>
+    </a>
+    <div class="nsb-div"></div>
+    <a class="nsb-item" href="course-materials.html" style="--ni-color:#e8834a;" data-page="course-materials">
+      <div class="nsb-ico">📚</div><span class="nsb-lbl">Course Materials</span>
+    </a>
+    <a class="nsb-item" href="timetable.html" style="--ni-color:#4ab8e8;" data-page="timetable">
+      <div class="nsb-ico">📅</div><span class="nsb-lbl">Timetable</span>
+    </a>
+    <a class="nsb-item" href="assignments.html" style="--ni-color:#e84a7a;" data-page="assignments">
+      <div class="nsb-ico">📝</div><span class="nsb-lbl">Assignments</span>
+    </a>
+    <a class="nsb-item" href="progress-tracker.html" style="--ni-color:#c084fc;" data-page="progress-tracker">
+      <div class="nsb-ico">📊</div><span class="nsb-lbl">Progress Tracker</span>
+    </a>
+    <div class="nsb-div"></div>
+    <a class="nsb-item" href="announcements.html" style="--ni-color:#f5c842;" data-page="announcements">
+      <div class="nsb-ico">📢</div><span class="nsb-lbl">Announcements</span>
+    </a>
+    <a class="nsb-item" href="student-profiles.html" style="--ni-color:#4ae8a0;" data-page="student-profiles">
+      <div class="nsb-ico">👥</div><span class="nsb-lbl">Student Profiles</span>
+    </a>
+    <a class="nsb-item" href="quiz-bot.html" style="--ni-color:#a78bfa;" data-page="quiz-bot">
+      <div class="nsb-ico">🧠</div><span class="nsb-lbl">Quiz Bot</span>
+    </a>
+    <a class="nsb-item" href="recorded-classes.html" style="--ni-color:#2AABEE;" data-page="recorded-classes">
+      <div class="nsb-ico">🎬</div><span class="nsb-lbl">Recorded Classes</span>
+    </a>
+    <div class="nsb-div"></div>
+    <a class="nsb-item" href="notifications.html" style="--ni-color:#fbbf24;" data-page="notifications">
+      <div class="nsb-ico">🔔</div><span class="nsb-lbl">Notifications</span>
+    </a>
+    <a class="nsb-item" href="gallery.html" style="--ni-color:#f472b6;" data-page="gallery">
+      <div class="nsb-ico">🖼️</div><span class="nsb-lbl">Gallery</span>
+    </a>
+  </div>
+  <div class="nsb-foot">
+    <div class="nsb-foot-av" id="nsbAv">?</div>
+    <div class="nsb-foot-txt">
+      <div class="nsb-foot-name" id="nsbName">—</div>
+      <div class="nsb-foot-role" id="nsbRole">Student</div>
+    </div>
+  </div>
+  </nav>
+
+<div class="topbar">
+  <button class="nsb-mob-btn" onclick="nsbToggle()">☰</button>
+  <div class="tb-logo">Destacado<span> 500L</span></div>
+</div>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="eyebrow">500 Level · Notification Centre</div>
+  <h1 class="hero-h1">Stay <em>Informed</em></h1>
+  <div class="hero-sub">Everything happening across the portal — new materials, assignments, announcements, progress updates and more — all in one place.</div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="si"><div class="si-v" style="color:var(--accent);" id="st-total">0</div><div class="si-l">Total</div></div>
+    <div class="si"><div class="si-v" style="color:var(--red);" id="st-unread">0</div><div class="si-l">Unread</div></div>
+    <div class="si"><div class="si-v" style="color:var(--green);" id="st-today">0</div><div class="si-l">Today</div></div>
+    <div class="si"><div class="si-v" style="color:var(--blue);" id="st-types">0</div><div class="si-l">Categories</div></div>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filter-bar">
+    <button class="fb active" onclick="setFilter('all',this)">All</button>
+    <button class="fb" onclick="setFilter('unread',this)">🔴 Unread</button>
+    <button class="fb" onclick="setFilter('materials',this)">📚 Materials</button>
+    <button class="fb" onclick="setFilter('assignments',this)">📝 Assignments</button>
+    <button class="fb" onclick="setFilter('announcements',this)">📢 Announcements</button>
+    <button class="fb" onclick="setFilter('progress',this)">📊 Progress</button>
+    <button class="fb" onclick="setFilter('quiz',this)">🧠 Quiz</button>
+  </div>
+  <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
+    <button class="tb-btn" onclick="markAllRead()" style="padding:8px 16px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--muted2);cursor:pointer;font-size:.78rem;font-family:'Instrument Sans',sans-serif;transition:all .2s;">✓ Mark All Read</button>
+    <button class="tb-btn" onclick="clearAll()" style="padding:8px 16px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--muted2);cursor:pointer;font-size:.78rem;font-family:'Instrument Sans',sans-serif;transition:all .2s;">🗑 Clear All</button>
+    <button onclick="scanAll()" style="padding:8px 16px;border-radius:10px;border:none;background:var(--accent);color:#0a0c14;cursor:pointer;font-size:.78rem;font-weight:700;font-family:'Instrument Sans',sans-serif;transition:all .2s;">🔄 Refresh</button>
+  </div>
+
+  <!-- FEED -->
+  <div class="feed-wrap">
+    <div class="notif-feed" id="notifFeed"></div>
+  </div>
+
+</div>
+
+<script>
+// ══════════════════════════════════════
+//  NOTIFICATION SYSTEM
+//  Reads from localStorage of all sections
+//  and generates notifications from changes
+// ══════════════════════════════════════
+
+const NOTIF_KEY = 'eq_notifications_v1';
+const SEEN_KEY  = 'eq_notif_seen_v1';
+
+let notifications = [];
+let readIds = new Set();
+let currentFilter = 'all';
+
+// ── TYPE CONFIG ──
+const TYPES = {
+  materials:    { label:'Materials',    color:'#e8834a', bg:'rgba(232,131,74,.12)'  },
+  assignments:  { label:'Assignment',   color:'#e84a7a', bg:'rgba(232,74,122,.12)'  },
+  announcements:{ label:'Announcement', color:'#fbbf24', bg:'rgba(251,191,36,.12)'  },
+  progress:     { label:'Progress',     color:'#c084fc', bg:'rgba(192,132,252,.12)' },
+  quiz:         { label:'Quiz',         color:'#a78bfa', bg:'rgba(167,139,250,.12)' },
+  timetable:    { label:'Timetable',    color:'#38bdf8', bg:'rgba(56,189,248,.12)'  },
+  general:      { label:'General',      color:'#4ade80', bg:'rgba(74,222,128,.12)'  },
+};
+
+// ══════════════════════════════════════
+//  LOAD / SAVE
+// ══════════════════════════════════════
+function loadData() {
+  try {
+    const n = localStorage.getItem(NOTIF_KEY);
+    if (n) notifications = JSON.parse(n);
+    const r = localStorage.getItem(SEEN_KEY);
+    if (r) readIds = new Set(JSON.parse(r));
+  } catch(e) {}
+}
+function saveData() {
+  localStorage.setItem(NOTIF_KEY, JSON.stringify(notifications));
+  localStorage.setItem(SEEN_KEY, JSON.stringify([...readIds]));
+}
+
+// ══════════════════════════════════════
+//  SCAN ALL SECTIONS FOR CHANGES
+// ══════════════════════════════════════
+function scanAll() {
+  const newNotifs = [];
+
+  // ── COURSE MATERIALS ──
+  try {
+    const mat = JSON.parse(localStorage.getItem('edunest_materials_v3') || '{}');
+    Object.entries(mat).forEach(([deptId, courses]) => {
+      Object.entries(courses).forEach(([code, data]) => {
+        const slides = data.lectureSlides || [];
+        const pqs    = data.pastQuestions || [];
+        [...slides, ...pqs].forEach(f => {
+          if (f && f.id && f.date && f.title) {
+            newNotifs.push({
+              id: 'mat_' + f.id,
+              type: 'materials',
+              icon: '📚',
+              title: `New material uploaded — ${code}`,
+              desc: `"${f.title}" was added to ${f.matType || 'Course Materials'} by ${f.uploader || 'Admin'}`,
+              time: parseUploadDate(f.date),
+              source: code,
+            });
+          }
+        });
+      });
+    });
+  } catch(e) {}
+
+  // ── ASSIGNMENTS ──
+  try {
+    const asgns = JSON.parse(localStorage.getItem('edunest_assignments_v1') || '[]');
+    asgns.forEach(a => {
+      newNotifs.push({
+        id: 'asgn_' + a.id,
+        type: 'assignments',
+        icon: '📝',
+        title: `New assignment posted — ${a.course}`,
+        desc: `"${a.title}" · Due: ${formatDeadline(a.deadline)}`,
+        time: new Date(a.postedAt).getTime(),
+        source: a.course,
+      });
+      // Deadline warning (within 48 hrs)
+      const msLeft = new Date(a.deadline) - new Date();
+      if (msLeft > 0 && msLeft < 48 * 3600000) {
+        newNotifs.push({
+          id: 'asgn_due_' + a.id,
+          type: 'assignments',
+          icon: '⏰',
+          title: `Assignment deadline approaching — ${a.course}`,
+          desc: `"${a.title}" is due soon! ${formatDeadline(a.deadline)}`,
+          time: new Date(a.deadline).getTime() - 47 * 3600000,
+          source: a.course,
+          urgent: true,
+        });
+      }
+    });
+  } catch(e) {}
+
+  // ── ANNOUNCEMENTS ──
+  try {
+    const anns = JSON.parse(localStorage.getItem('edunest_announcements_v2') || '[]');
+    anns.forEach(a => {
+      newNotifs.push({
+        id: 'ann_' + a.id,
+        type: 'announcements',
+        icon: a.pinned ? '📌' : a.category === 'urgent' ? '🚨' : '📢',
+        title: `${a.pinned ? 'Pinned: ' : a.category === 'urgent' ? '🚨 Urgent: ' : ''}New announcement`,
+        desc: `"${a.title}" — posted by ${a.author || 'Admin'}`,
+        time: new Date(a.postedAt).getTime(),
+        source: 'Announcements',
+        urgent: a.category === 'urgent',
+      });
+    });
+  } catch(e) {}
+
+  // ── PROGRESS TRACKER (newly ticked topics) ──
+  try {
+    const prog = JSON.parse(localStorage.getItem('edunest_topics_v3') || '{}');
+    const COURSES_META = {
+      'CLP 511':6,'PCT 512':5,'PCT 511':8,'PCH 511':2,'PCL 511':7,
+      'CLP 515':4,'PCL 512':7,'PHM 511':7,'CLP 513':3,'SAP 511':8,'PCY 513':11
+    };
+    Object.entries(prog).forEach(([code, doneIdxs]) => {
+      if (doneIdxs && doneIdxs.length > 0) {
+        const total = COURSES_META[code] || 10;
+        const pct = Math.round((doneIdxs.length / total) * 100);
+        newNotifs.push({
+          id: 'prog_' + code + '_' + doneIdxs.length,
+          type: 'progress',
+          icon: '📊',
+          title: `Progress updated — ${code}`,
+          desc: `${doneIdxs.length} of ${total} topics marked as covered (${pct}%)`,
+          time: Date.now() - 60000, // approximate
+          source: code,
+        });
+      }
+    });
+  } catch(e) {}
+
+  // ── QUIZ BOT (uploaded docs) ──
+  try {
+    const docs = JSON.parse(localStorage.getItem('eq_docs_v2') || '{}');
+    Object.entries(docs).forEach(([code, topics]) => {
+      Object.entries(topics || {}).forEach(([idx, doc]) => {
+        if (doc && doc.name) {
+          newNotifs.push({
+            id: 'quiz_doc_' + code + '_' + idx,
+            type: 'quiz',
+            icon: '🧠',
+            title: `Quiz document uploaded — ${code}`,
+            desc: `"${doc.name}" uploaded for Topic ${parseInt(idx)+1}. AI can now generate questions.`,
+            time: doc.uploadedAt ? new Date(doc.uploadedAt).getTime() : Date.now() - 120000,
+            source: code,
+          });
+        }
+      });
+    });
+  } catch(e) {}
+
+  // ── RECORDED CLASSES (extra links) ──
+  try {
+    const links = JSON.parse(localStorage.getItem('eq_rec_links_v1') || '[]');
+    links.forEach((l, i) => {
+      newNotifs.push({
+        id: 'rec_' + i + '_' + (l.title||'').replace(/\s/g,''),
+        type: 'timetable',
+        icon: '🎬',
+        title: `New recording link added${l.course ? ' — ' + l.course : ''}`,
+        desc: `"${l.title}"${l.desc ? ' · ' + l.desc : ''}`,
+        time: l.addedAt ? new Date(l.addedAt).getTime() : Date.now() - 180000,
+        source: l.course || 'Recorded Classes',
+      });
+    });
+  } catch(e) {}
+
+  // ── SYSTEM NOTIFICATIONS (always present) ──
+  newNotifs.push({
+    id: 'sys_welcome',
+    type: 'general',
+    icon: '🎓',
+    title: 'Welcome to Destacado 500L Hub — Pharmacy 500 Portal',
+    desc: 'Your class portal is live! Course materials, timetable, assignments, progress tracker and more are all available.',
+    time: Date.now() - 7 * 24 * 3600000,
+    source: 'System',
+  });
+  newNotifs.push({
+    id: 'sys_testweek',
+    type: 'general',
+    icon: '🎯',
+    title: 'Test Week is Week 6 — Start preparing early!',
+    desc: 'Only 4 weeks away. Use the Progress Tracker to see which topics are covered, and the Quiz Bot to test yourself.',
+    time: Date.now() - 2 * 24 * 3600000,
+    source: 'System',
+  });
+
+  // Deduplicate by id, merge with existing
+  const existingIds = new Set(notifications.map(n => n.id));
+  const added = newNotifs.filter(n => !existingIds.has(n.id));
+  notifications = [...added, ...notifications];
+
+  // Sort newest first
+  notifications.sort((a, b) => (b.time || 0) - (a.time || 0));
+
+  // Keep max 100
+  notifications = notifications.slice(0, 100);
+
+  saveData();
+  renderFeed();
+  updateStats();
+  if (added.length > 0) showToast(`🔔 ${added.length} new notification${added.length > 1 ? 's' : ''} found!`);
+  else showToast('✅ All up to date!');
+}
+
+// ══════════════════════════════════════
+//  RENDER
+// ══════════════════════════════════════
+function getFiltered() {
+  let list = [...notifications];
+  if (currentFilter === 'unread') list = list.filter(n => !readIds.has(n.id));
+  else if (currentFilter !== 'all') list = list.filter(n => n.type === currentFilter);
+  return list;
+}
+
+function renderFeed() {
+  const list = getFiltered();
+  const feed = document.getElementById('notifFeed');
+
+  if (!list.length) {
+    feed.innerHTML = `<div class="empty">
+      <div class="empty-ico">🔔</div>
+      <div class="empty-ttl">Nothing here yet</div>
+      <div class="empty-sub">
+        ${currentFilter === 'unread' ? 'All caught up! No unread notifications.' : 'No notifications in this category yet. Activity across the portal will appear here automatically.'}
+      </div>
+    </div>`;
+    return;
+  }
+
+  feed.innerHTML = list.map((n, i) => {
+    const type = TYPES[n.type] || TYPES.general;
+    const isRead = readIds.has(n.id);
+    const timeStr = timeAgo(n.time);
+    return `<div class="notif-item ${isRead ? '' : 'unread'}"
+      style="--notif-color:${type.color}; animation-delay:${i * 0.04}s;"
+      onclick="markRead('${n.id}')">
+      <div class="notif-icon-wrap" style="background:${type.bg};">${n.icon}</div>
+      <div class="notif-body">
+        <div class="notif-title" style="${!isRead ? 'color:var(--text);' : ''}">${n.title}</div>
+        <div class="notif-desc">${n.desc}</div>
+        <div class="notif-meta">
+          <span class="notif-time">🕐 ${timeStr}</span>
+          <span class="notif-source" style="color:${type.color};border-color:${type.color}44;background:${type.bg};">${n.source}</span>
+          ${n.urgent ? '<span style="font-size:.68rem;color:var(--red);font-weight:700;">⚡ Urgent</span>' : ''}
+        </div>
+      </div>
+      ${!isRead ? `<div class="notif-unread-dot" style="background:${type.color};"></div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function updateStats() {
+  const total = notifications.length;
+  const unread = notifications.filter(n => !readIds.has(n.id)).length;
+  const today = notifications.filter(n => new Date(n.time).toDateString() === new Date().toDateString()).length;
+  const types = new Set(notifications.map(n => n.type)).size;
+
+  document.getElementById('st-total').textContent  = total;
+  document.getElementById('st-unread').textContent = unread;
+  document.getElementById('st-today').textContent  = today;
+  document.getElementById('st-types').textContent  = types;
+
+  // Save unread count for home screen bell (future use)
+  localStorage.setItem('eq_notif_unread_count', unread);
+}
+
+// ══════════════════════════════════════
+//  ACTIONS
+// ══════════════════════════════════════
+function markRead(id) {
+  readIds.add(id);
+  saveData();
+  renderFeed();
+  updateStats();
+}
+
+function markAllRead() {
+  notifications.forEach(n => readIds.add(n.id));
+  saveData();
+  renderFeed();
+  updateStats();
+  showToast('✓ All notifications marked as read');
+}
+
+function clearAll() {
+  if (!confirm('Clear all notifications? This cannot be undone.')) return;
+  notifications = [];
+  readIds.clear();
+  saveData();
+  renderFeed();
+  updateStats();
+  showToast('🗑️ All notifications cleared');
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.fb').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderFeed();
+}
+
+// ══════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════
+function timeAgo(ts) {
+  if (!ts) return 'Just now';
+  const diff = Date.now() - ts;
+  const m = Math.floor(diff / 60000);
+  if (m < 1)  return 'Just now';
+  if (m < 60) return `${m}m ago`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h}h ago`;
+  const d = Math.floor(h / 24);
+  if (d < 7)  return `${d}d ago`;
+  return new Date(ts).toLocaleDateString('en-GB', {day:'numeric', month:'short'});
+}
+
+function formatDeadline(iso) {
+  if (!iso) return '';
+  return new Date(iso).toLocaleDateString('en-GB', {
+    weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'
+  });
+}
+
+function parseUploadDate(dateStr) {
+  // dateStr is like "22 Mar 2025"
+  try { return new Date(dateStr).getTime() || Date.now() - 3600000; }
+  catch(e) { return Date.now() - 3600000; }
+}
+
+let _tt;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show'); clearTimeout(_tt);
+  _tt = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ══════════════════════════════════════
+//  AUTO-SCAN on load
+// ══════════════════════════════════════
+loadData();
+scanAll(); // scan immediately on page open
+
+// Re-scan every 30 seconds while page is open
+setInterval(scanAll, 30000);
+</script>
+
+<script id="nav-sidebar-js">
+(function(){
+  // ── Highlight current page ──
+  const page = location.pathname.split('/').pop().replace('.html','') || 'index';
+  document.querySelectorAll('.nsb-item[data-page]').forEach(a => {
+    if(a.dataset.page === page) a.classList.add('active');
+  });
+
+  // ── Load user info ──
+  try {
+    const u = JSON.parse(localStorage.getItem('eq_auth_user')||'{}');
+    const name = u.name || u.email || '';
+    const initials = name.split(' ').map(n=>n[0]).slice(0,2).join('').toUpperCase() || '?';
+    const el = document.getElementById('nsbAv');
+    const nl = document.getElementById('nsbName');
+    const rl = document.getElementById('nsbRole');
+    if(el) el.textContent = initials;
+    if(nl) nl.textContent = name.split(' ')[0] || name;
+    if(rl) {
+      rl.textContent = u.role==='admin' ? '⚡ Admin' : '🎓 Student';
+      if(u.role==='admin' && el) el.style.background='linear-gradient(135deg,#f5c842,#e8834a)';
+    }
+  } catch(e){}
+
+  // ── Push page content right ──
+  // Add class to body so content shifts right of sidebar
+  document.body.classList.add('nsb-push');
+
+  // ── Mobile ──
+  window.nsbToggle = function(){
+    document.getElementById('navSidebar').classList.toggle('mob-open');
+    document.getElementById('nsbBack').classList.toggle('show');
+  };
+  window.nsbClose = function(){
+    document.getElementById('navSidebar').classList.remove('mob-open');
+    document.getElementById('nsbBack').classList.remove('show');
+  };
+})();
+</script>
+
+</body>
+</html>

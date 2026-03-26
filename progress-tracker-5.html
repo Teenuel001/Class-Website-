@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Destacado 500L — Progress Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Instrument+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#07090f;--surface:#0d1018;--card:#131720;--card2:#181e2c;
+  --border:#1c2235;--border2:#252e45;--text:#dde2f0;--muted:#4e5a78;--muted2:#7a8aaa;
+  --accent:#c084fc;--safe:#4ae8a0;--warning:#fbbf24;--urgent:#f87171;
+  --pcy:#e8834a;--pct:#4ae8a0;--clp:#e84a7a;--pcl:#a06de8;--sap:#e8d44a;--phm:#4ab8e8;--pch:#f0c060;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Instrument Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:999;opacity:.022;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+
+.topbar{height:64px;background:rgba(7,9,15,.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 40px;gap:20px;position:sticky;top:0;z-index:50;}
+.tb-logo{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;color:var(--accent);letter-spacing:-.5px;}
+.tb-logo span{color:var(--text);}
+.tb-div{width:1px;height:20px;background:var(--border2);}
+.tb-title{font-size:.83rem;color:var(--muted2);}
+.tb-space{flex:1;}
+.admin-wrap{display:flex;align-items:center;gap:10px;font-size:.78rem;}
+.loff{color:var(--muted);}
+.lon{color:var(--accent);font-weight:600;}
+.toggle{width:42px;height:24px;background:var(--border2);border-radius:20px;cursor:pointer;position:relative;transition:background .25s;flex-shrink:0;}
+.toggle.on{background:var(--accent);}
+.toggle::after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .25s;box-shadow:0 1px 4px rgba(0,0,0,.4);}
+.toggle.on::after{transform:translateX(18px);}
+
+.page{max-width:1100px;margin:0 auto;padding:40px 40px 80px;}
+
+.hero{margin-bottom:40px;}
+.eyebrow{font-size:.68rem;text-transform:uppercase;letter-spacing:.2em;color:var(--accent);font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.eyebrow::before{content:'';display:inline-block;width:18px;height:2px;background:var(--accent);}
+.hero h1{font-family:'Syne',sans-serif;font-size:2.6rem;font-weight:800;line-height:1.05;letter-spacing:-1px;}
+.hero h1 em{font-style:normal;color:var(--accent);}
+.hero-sub{font-size:.88rem;color:var(--muted2);margin-top:10px;line-height:1.7;}
+
+.sec-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.18em;color:var(--muted);font-weight:700;margin-bottom:18px;display:flex;align-items:center;gap:10px;}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* SEMESTER BOX */
+.sem-box{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:32px 36px;position:relative;overflow:hidden;margin-bottom:44px;}
+.sem-box::before{content:'';position:absolute;top:-60px;right:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(192,132,252,.08),transparent 70%);}
+.sem-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:28px;gap:20px;flex-wrap:wrap;}
+.week-big{font-family:'Syne',sans-serif;font-size:3.5rem;font-weight:800;line-height:1;color:var(--accent);}
+.week-lbl{font-size:.8rem;color:var(--muted2);margin-top:4px;}
+.sem-stats{display:flex;gap:24px;flex-wrap:wrap;}
+.ss{text-align:right;}
+.ss-val{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;}
+.ss-lbl{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:2px;}
+
+.weeks-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;}
+.wp{width:50px;height:50px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid var(--border);background:var(--surface);position:relative;font-family:'Syne',sans-serif;}
+.wp .wn{font-size:.88rem;font-weight:800;}
+.wp .wl{font-size:.5rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:1px;}
+.wp.past{background:rgba(192,132,252,.1);border-color:rgba(192,132,252,.25);}
+.wp.past .wn{color:var(--accent);}
+.wp.curr{background:linear-gradient(135deg,rgba(192,132,252,.22),rgba(192,132,252,.08));border-color:var(--accent);box-shadow:0 0 16px rgba(192,132,252,.2);}
+.wp.curr .wn{color:var(--accent);}
+.wp.curr::after{content:'';position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid var(--bg);animation:ping 1.5s ease-in-out infinite;}
+@keyframes ping{0%,100%{box-shadow:0 0 0 0 rgba(192,132,252,.6)}50%{box-shadow:0 0 0 6px rgba(192,132,252,0)}}
+.wp.test{background:rgba(251,191,36,.08);border-color:rgba(251,191,36,.4);}
+.wp.test .wn{color:var(--warning);}
+.wp.test .wl{color:var(--warning);}
+.wp.fut{opacity:.35;}
+.wp.exam{background:rgba(248,113,113,.07);border-color:rgba(248,113,113,.2);}
+.wp.exam .wn{color:var(--urgent);}
+.wp.exam .wl{color:var(--urgent);}
+
+.pbar-wrap{background:var(--surface);border-radius:99px;height:12px;overflow:hidden;margin-bottom:10px;border:1px solid var(--border);}
+.pbar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),rgba(192,132,252,.45));transition:width 1.2s cubic-bezier(.16,1,.3,1);position:relative;overflow:hidden;}
+.pbar-fill::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.14),transparent);animation:shim 2s ease-in-out infinite;}
+@keyframes shim{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.pbar-lbls{display:flex;justify-content:space-between;font-size:.68rem;color:var(--muted);}
+
+/* OV CARDS */
+.ov-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:40px;}
+.ov-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px 22px;position:relative;overflow:hidden;transition:border .2s,transform .2s;}
+.ov-card:hover{transform:translateY(-2px);}
+.ov-card::after{content:'';position:absolute;top:-20px;right:-20px;width:70px;height:70px;border-radius:50%;opacity:.07;}
+.ov-card:nth-child(1)::after{background:var(--accent);}
+.ov-card:nth-child(2)::after{background:var(--safe);}
+.ov-card:nth-child(3)::after{background:var(--warning);}
+.ov-card:nth-child(4)::after{background:var(--urgent);}
+.ov-val{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;line-height:1;}
+.ov-lbl{font-size:.72rem;color:var(--muted2);margin-top:5px;text-transform:uppercase;letter-spacing:.07em;}
+.ov-sub{font-size:.7rem;color:var(--muted);margin-top:6px;}
+
+/* COURSE CARDS */
+.cpc{background:var(--card);border:1px solid var(--border);border-radius:20px;overflow:hidden;margin-bottom:14px;transition:border .2s;}
+.cpc:hover{border-color:var(--border2);}
+.cpc-hdr{display:flex;align-items:center;gap:16px;padding:20px 24px;cursor:pointer;user-select:none;}
+.cpc-bar{width:4px;height:48px;border-radius:4px;flex-shrink:0;}
+.cpc-code{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:800;min-width:76px;}
+.cpc-name{font-size:.82rem;color:var(--muted2);flex:1;line-height:1.4;}
+.cpc-pw{width:160px;flex-shrink:0;}
+.cpc-pb{background:var(--surface);border-radius:99px;height:7px;overflow:hidden;margin-bottom:4px;}
+.cpc-pf{height:100%;border-radius:99px;transition:width .8s cubic-bezier(.16,1,.3,1);}
+.cpc-pt{font-size:.68rem;color:var(--muted);text-align:right;}
+.cpc-pct{font-family:'Syne',sans-serif;font-size:.88rem;font-weight:800;min-width:44px;text-align:right;flex-shrink:0;}
+.cpc-chev{color:var(--muted);font-size:.8rem;transition:transform .25s;flex-shrink:0;margin-left:4px;}
+.cpc-hdr.open .cpc-chev{transform:rotate(180deg);}
+
+.cpc-body{display:none;padding:4px 24px 24px;border-top:1px solid var(--border);}
+.cpc-body.open{display:block;animation:fd .22s ease;}
+@keyframes fd{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+
+.topics-grid{display:flex;flex-direction:column;gap:8px;margin-top:16px;}
+
+.t-row{display:flex;align-items:center;gap:14px;padding:11px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--border);transition:all .2s;}
+.t-row.done{background:rgba(74,232,160,.05);border-color:rgba(74,232,160,.2);}
+.t-row.done .t-text{color:var(--text);}
+.t-row:not(.done) .t-text{color:var(--muted2);}
+
+/* Admin checkbox */
+.t-chk{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--border2);background:var(--bg);flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;}
+.t-chk:hover{border-color:var(--safe);}
+.t-chk.on{background:var(--safe);border-color:var(--safe);}
+.t-chk.on::after{content:'✓';font-size:.7rem;color:#0a0c14;font-weight:800;}
+.t-chk.hide{display:none;}
+
+/* Student icon */
+.t-icon{width:20px;height:20px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.9rem;}
+
+.t-num{font-size:.65rem;color:var(--muted);min-width:22px;font-family:'Syne',sans-serif;font-weight:700;flex-shrink:0;}
+.t-text{font-size:.83rem;line-height:1.5;flex:1;}
+
+.save-bar{display:none;align-items:center;justify-content:space-between;padding:12px 16px;margin-top:12px;background:rgba(192,132,252,.06);border:1px solid rgba(192,132,252,.2);border-radius:12px;font-size:.78rem;color:var(--muted2);}
+.save-bar.show{display:flex;}
+.save-btn{padding:7px 18px;border-radius:9px;border:none;background:var(--accent);color:#0a0c14;cursor:pointer;font-size:.78rem;font-weight:700;font-family:'Instrument Sans',sans-serif;transition:all .2s;}
+.save-btn:hover{filter:brightness(1.1);}
+
+/* TEST MODAL */
+.t-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(12px);z-index:300;display:none;align-items:center;justify-content:center;padding:20px;}
+.t-modal-bg.open{display:flex;animation:fi .3s;}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+.t-modal{background:var(--card2);border:1px solid rgba(251,191,36,.35);border-radius:28px;max-width:480px;width:100%;padding:48px 40px;text-align:center;position:relative;overflow:hidden;animation:pu .4s cubic-bezier(.16,1,.3,1);}
+@keyframes pu{from{opacity:0;transform:scale(.88) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.t-modal::before{content:'';position:absolute;inset:-40px;background:radial-gradient(circle at 20% 30%,rgba(251,191,36,.07) 0%,transparent 50%),radial-gradient(circle at 80% 70%,rgba(192,132,252,.07) 0%,transparent 50%);pointer-events:none;}
+.conf{position:absolute;border-radius:2px;animation:cf linear infinite;pointer-events:none;}
+@keyframes cf{0%{transform:translateY(-10px) rotate(0deg);opacity:1;}100%{transform:translateY(520px) rotate(720deg);opacity:0;}}
+.tm-x{position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:8px;background:var(--surface);border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.85rem;transition:all .2s;z-index:1;}
+.tm-x:hover{color:var(--text);}
+.tm-ico{font-size:4.5rem;margin-bottom:20px;animation:bou .6s cubic-bezier(.36,.07,.19,.97) .2s both;}
+@keyframes bou{0%{transform:scale(0) rotate(-10deg)}60%{transform:scale(1.2) rotate(5deg)}100%{transform:scale(1) rotate(0deg)}}
+.tm-ttl{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--warning);margin-bottom:10px;line-height:1.2;}
+.tm-sub{font-size:.88rem;color:var(--muted2);line-height:1.8;margin-bottom:24px;}
+.tm-tips{background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.2);border-radius:16px;padding:18px 20px;margin-bottom:28px;text-align:left;}
+.tm-tip-ttl{font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:var(--warning);font-weight:700;margin-bottom:10px;}
+.tm-tip{font-size:.8rem;color:var(--muted2);padding:5px 0;display:flex;gap:8px;line-height:1.5;}
+.tm-tip::before{content:'→';color:var(--warning);flex-shrink:0;}
+.tm-go{padding:14px 36px;border-radius:14px;border:none;cursor:pointer;font-size:.9rem;font-weight:700;font-family:'Instrument Sans',sans-serif;background:linear-gradient(135deg,var(--warning),#f59e0b);color:#0a0c14;transition:all .25s;}
+.tm-go:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(251,191,36,.3);}
+
+#toast{position:fixed;bottom:24px;right:24px;background:var(--card2);border:1px solid var(--border2);border-radius:14px;padding:14px 20px;display:none;align-items:center;gap:10px;font-size:.83rem;z-index:500;box-shadow:0 12px 40px rgba(0,0,0,.6);}
+#toast.show{display:flex;animation:su .3s cubic-bezier(.16,1,.3,1);}
+@keyframes su{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+@media(max-width:900px){.ov-grid{grid-template-columns:repeat(2,1fr);}.page{padding:24px 16px 60px;}.hero h1{font-size:2rem;}.topbar{padding:0 16px;}.cpc-pw{display:none;}.weeks-row{gap:4px;}.wp{width:42px;height:42px;}}
+</style>
+<style id="nav-sidebar-css">
+:root{--nsb-w:64px;--nsb-exp:220px;}
+.nsb{position:fixed;top:0;left:0;height:100vh;width:var(--nsb-w);background:#0a0c14;border-right:1px solid #1c2235;display:flex;flex-direction:column;z-index:200;transition:width .3s cubic-bezier(.16,1,.3,1);overflow:hidden;}
+.nsb:hover{width:var(--nsb-exp);}
+.nsb:hover .nsb-lbl,.nsb:hover .nsb-logo-txt,.nsb:hover .nsb-foot-txt{opacity:1;transform:translateX(0);}
+.nsb-logo{height:64px;display:flex;align-items:center;padding:0 16px;gap:10px;border-bottom:1px solid #1c2235;flex-shrink:0;text-decoration:none;}
+.nsb-logo-ico{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#c084fc,#e84a7a);display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0;}
+.nsb-logo-txt{font-family:'Syne',sans-serif;font-size:.88rem;font-weight:900;color:#c084fc;white-space:nowrap;opacity:0;transition:opacity .2s .05s;line-height:1.2;}
+.nsb-logo-txt span{color:#dde2f0;}
+.nsb-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:8px 0;}
+.nsb-item{display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;border-radius:0 12px 12px 0;margin-right:8px;transition:background .15s;position:relative;text-decoration:none;white-space:nowrap;}
+.nsb-item:hover{background:#131720;}
+.nsb-item.active{background:#181e2c;}
+.nsb-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:0 3px 3px 0;background:var(--ni-color,#c084fc);}
+.nsb-ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0;background:#131720;}
+.nsb-item:hover .nsb-ico,.nsb-item.active .nsb-ico{background:#1c2235;}
+.nsb-lbl{font-family:'Instrument Sans',sans-serif;font-size:.79rem;font-weight:500;color:#7a8aaa;opacity:0;transition:opacity .15s,transform .2s;transform:translateX(-6px);}
+.nsb-item.active .nsb-lbl{color:#dde2f0;font-weight:600;}
+.nsb-div{height:1px;background:#1c2235;margin:5px 8px;flex-shrink:0;}
+.nsb-foot{padding:12px 14px;border-top:1px solid #1c2235;display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.nsb-foot-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#c084fc,#4ab8e8);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:.75rem;font-weight:800;color:#0a0c14;flex-shrink:0;}
+.nsb-foot-txt{opacity:0;transition:opacity .15s;white-space:nowrap;line-height:1.3;}
+.nsb-foot-name{font-size:.77rem;font-weight:600;color:#dde2f0;}
+.nsb-foot-role{font-size:.65rem;color:#4e5a78;}
+.nsb-push{margin-left:var(--nsb-w) !important;}
+.nsb-mob-btn{display:none;width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid #1c2235;cursor:pointer;align-items:center;justify-content:center;font-size:1rem;color:#dde2f0;flex-shrink:0;}
+.nsb-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:199;}
+@media(max-width:768px){
+  .nsb{transform:translateX(-100%);width:var(--nsb-exp) !important;transition:transform .3s cubic-bezier(.16,1,.3,1);box-shadow:8px 0 40px rgba(0,0,0,.8);}
+  .nsb.mob-open{transform:translateX(0) !important;}
+  .nsb .nsb-lbl,.nsb .nsb-logo-txt,.nsb .nsb-foot-txt{opacity:1 !important;transform:none !important;}
+  .nsb-push{margin-left:0 !important;}
+  .nsb-mob-btn{display:flex !important;position:relative !important;}
+  .nsb-backdrop.show{display:block;}
+}
+@media(min-width:769px){.nsb-mob-btn{display:none !important;}}
+</style>
+</head>
+<body>
+<div class="nsb-backdrop" id="nsbBack" onclick="nsbClose()"></div>
+<nav class="nsb" id="navSidebar">
+  <a class="nsb-logo" href="index.html"><div class="nsb-logo-ico">💊</div><div class="nsb-logo-txt">Destacado<span> 500L</span></div></a>
+  <div class="nsb-nav">
+    <a class="nsb-item " href="index.html" style="--ni-color:#c084fc;" data-page="index">
+      <div class="nsb-ico">🏠</div><span class="nsb-lbl">Home</span>
+    </a>
+    <div class="nsb-div"></div>
+    <a class="nsb-item " href="course-materials.html" style="--ni-color:#e8834a;" data-page="course-materials">
+      <div class="nsb-ico">📚</div><span class="nsb-lbl">Course Materials</span>
+    </a>
+    <a class="nsb-item " href="timetable.html" style="--ni-color:#4ab8e8;" data-page="timetable">
+      <div class="nsb-ico">📅</div><span class="nsb-lbl">Timetable</span>
+    </a>
+    <a class="nsb-item " href="assignments.html" style="--ni-color:#e84a7a;" data-page="assignments">
+      <div class="nsb-ico">📝</div><span class="nsb-lbl">Assignments</span>
+    </a>
+    <a class="nsb-item active" href="progress-tracker.html" style="--ni-color:#c084fc;" data-page="progress-tracker">
+      <div class="nsb-ico">📊</div><span class="nsb-lbl">Progress Tracker</span>
+    </a>
+    <div class="nsb-div"></div>
+    <a class="nsb-item " href="announcements.html" style="--ni-color:#f5c842;" data-page="announcements">
+      <div class="nsb-ico">📢</div><span class="nsb-lbl">Announcements</span>
+    </a>
+    <a class="nsb-item " href="student-profiles.html" style="--ni-color:#4ae8a0;" data-page="student-profiles">
+      <div class="nsb-ico">👥</div><span class="nsb-lbl">Student Profiles</span>
+    </a>
+    <div class="nsb-div"></div>
+    <a class="nsb-item " href="quiz-bot.html" style="--ni-color:#a78bfa;" data-page="quiz-bot">
+      <div class="nsb-ico">🧠</div><span class="nsb-lbl">Quiz Bot</span>
+    </a>
+    <a class="nsb-item " href="recorded-classes.html" style="--ni-color:#2AABEE;" data-page="recorded-classes">
+      <div class="nsb-ico">🎬</div><span class="nsb-lbl">Recorded Classes</span>
+    </a>
+    <div class="nsb-div"></div>
+    <a class="nsb-item " href="notifications.html" style="--ni-color:#fbbf24;" data-page="notifications">
+      <div class="nsb-ico">🔔</div><span class="nsb-lbl">Notifications</span>
+    </a>
+    <a class="nsb-item " href="gallery.html" style="--ni-color:#f472b6;" data-page="gallery">
+      <div class="nsb-ico">🖼️</div><span class="nsb-lbl">Gallery</span>
+    </a>
+  </div>
+  <div class="nsb-foot">
+    <div class="nsb-foot-av" id="nsbAv">?</div>
+    <div class="nsb-foot-txt"><div class="nsb-foot-name" id="nsbName">—</div><div class="nsb-foot-role" id="nsbRole">Student</div></div>
+  </div>
+</nav>
+
+<!-- TEST WEEK MODAL -->
+<div class="t-modal-bg" id="testModal">
+  <div class="t-modal">
+    <div class="tm-x" onclick="closeTestModal()">✕</div>
+    <div id="confWrap"></div>
+    <div class="tm-ico">??</div>
+    <div class="tm-ttl">It's Test Week! ??</div>
+    <div class="tm-sub">Week 6 is here — time to show everything you've been working on all semester.<br><strong style="color:var(--warning);">The whole class is rooting for you. You've got this! ??</strong></div>
+    <div class="tm-tips">
+      <div class="tm-tip-ttl">Quick Reminders</div>
+      <div class="tm-tip">Get a solid night's sleep before each test</div>
+      <div class="tm-tip">Review all green topics on this tracker — those are your covered areas</div>
+      <div class="tm-tip">Go through the past questions in the materials hub</div>
+      <div class="tm-tip">Stay hydrated and eat well on test days</div>
+      <div class="tm-tip">Arrive early — give yourself time to settle in</div>
+    </div>
+    <button class="tm-go" onclick="closeTestModal()">Let's Go! ??</button>
+  </div>
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <button class="nsb-mob-btn" onclick="nsbToggle()">☰</button>
+  <div class="tb-logo">Destacado<span> 500L</span></div>
+</div>
+
+<div class="page">
+  <div class="hero">
+    <div class="eyebrow">500 Level · First Semester · 11 Weeks</div>
+    <h1>Semester <em>Progress</em></h1>
+    <div class="hero-sub">Every topic covered across all 11 courses — marked by your admin and visible to everyone in real time.</div>
+  </div>
+
+  <!-- SEMESTER TIMELINE -->
+  <div class="sec-label">Semester Timeline</div>
+  <div class="sem-box">
+    <div class="sem-top">
+      <div>
+        <div class="week-big" id="curWeekBig"></div>
+        <div class="week-lbl">Current Week of 11</div>
+        <div style="font-size:.7rem;color:var(--muted);margin-top:3px;" id="curWeekRange"></div>
+      </div>
+      <div class="sem-stats">
+        <div class="ss"><div class="ss-val" style="color:var(--safe);" id="ssWeeksLeft"></div><div class="ss-lbl">Weeks Left</div></div>
+        <div class="ss"><div class="ss-val" style="color:var(--warning);" id="ssWeeksTest"></div><div class="ss-lbl">Weeks to Test</div></div>
+        <div class="ss"><div class="ss-val" style="color:var(--urgent);" id="ssWeeksExam"></div><div class="ss-lbl">Weeks to Exams</div></div>
+      </div>
+    </div>
+    <div class="weeks-row" id="weekPills"></div>
+    <div class="pbar-wrap"><div class="pbar-fill" id="semBar" style="width:0%"></div></div>
+    <div class="pbar-lbls"><span>09 Mar</span><span id="semPct" style="color:var(--accent);font-weight:600;"></span><span>22 May →</span></div>
+    <!-- Key dates strip -->
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
+      <div style="font-size:.68rem;padding:4px 10px;border-radius:20px;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);color:#fbbf24;">📝 Test Week · 13–17 Apr</div>
+      <div style="font-size:.68rem;padding:4px 10px;border-radius:20px;background:rgba(160,109,232,.1);border:1px solid rgba(160,109,232,.3);color:#a06de8;">📖 Revision · 18–22 May</div>
+      <div style="font-size:.68rem;padding:4px 10px;border-radius:20px;background:rgba(74,184,232,.1);border:1px solid rgba(74,184,232,.3);color:#4ab8e8;">🎓 GES Exams · 25–29 May</div>
+      <div style="font-size:.68rem;padding:4px 10px;border-radius:20px;background:rgba(232,74,122,.1);border:1px solid rgba(232,74,122,.3);color:#e84a7a;">🏥 Faculty Exams · 01–12 Jun</div>
+    </div>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div class="sec-label">Overview</div>
+  <div class="ov-grid">
+    <div class="ov-card"><div class="ov-val" style="color:var(--accent);" id="ovDone">0</div><div class="ov-lbl">Topics Covered</div><div class="ov-sub" id="ovDoneSub"></div></div>
+    <div class="ov-card"><div class="ov-val" style="color:var(--safe);" id="ovPct">0%</div><div class="ov-lbl">Overall Progress</div><div class="ov-sub" id="ovPctSub"></div></div>
+    <div class="ov-card"><div class="ov-val" style="color:var(--warning);" id="ovLeft">0</div><div class="ov-lbl">Topics Remaining</div><div class="ov-sub">Across all courses</div></div>
+    <div class="ov-card"><div class="ov-val" style="color:var(--urgent);" id="ovWeeksTest"></div><div class="ov-lbl">Weeks to Test</div><div class="ov-sub" style="color:var(--warning);">Week 6 · 13–17 Apr 2026</div></div>
+  </div>
+
+  <!-- COURSES -->
+  <div class="sec-label" style="margin-bottom:6px;">
+    Course Progress
+    <span id="adminHint" style="font-size:.68rem;color:var(--accent);font-weight:400;text-transform:none;letter-spacing:0;margin-left:8px;">Admin: tick topics to mark as covered</span>
+  </div>
+  <p style="font-size:.75rem;color:var(--muted);margin-bottom:20px;" id="studentHint">?? Green = covered &nbsp;·&nbsp; Grey = not yet &nbsp;·&nbsp; Click any course to expand</p>
+  <div id="courseList"></div>
+</div>
+
+<div id="toast"><span id="toastMsg"></span></div>
+
+<button onclick="openTestModal()" style="position:fixed;bottom:24px;left:24px;padding:9px 16px;border-radius:12px;border:1px solid rgba(251,191,36,.3);background:rgba(251,191,36,.07);color:#fbbf24;cursor:pointer;font-size:.74rem;font-weight:600;font-family:'Instrument Sans',sans-serif;z-index:100;transition:background .2s;" onmouseenter="this.style.background='rgba(251,191,36,.14)'" onmouseleave="this.style.background='rgba(251,191,36,.07)'">?? Preview Test Week Popup</button>
+
+<script>
+// Auto-calculate current week from semester start date
+// ── SEMESTER CALENDAR ──
+const SEMESTER_START  = new Date('2026-03-09'); // Mon 09 Mar 2026
+const SEMESTER_END    = new Date('2026-05-22'); // Fri 22 May 2026
+const GES_START       = new Date('2026-05-25'); // Mon 25 May 2026
+const GES_END         = new Date('2026-05-29'); // Fri 29 May 2026
+const FAC_EXAM_START  = new Date('2026-06-01'); // Mon 01 Jun 2026 (Pharmacy faculties)
+const FAC_EXAM_END    = new Date('2026-06-12'); // Fri 12 Jun 2026
+const TEST_WEEK       = 6;   // Week 6 = 13–17 Apr
+const REVISION_WEEK   = 11;  // Week 11 = 18–22 May
+const TOTAL_WEEKS     = 11;
+const MS_WEEK         = 7 * 24 * 60 * 60 * 1000;
+const today           = new Date();
+
+// Current week (1–11, clamped)
+const rawWeek = Math.floor((today - SEMESTER_START) / MS_WEEK) + 1;
+const CURRENT_WEEK = Math.max(1, Math.min(rawWeek, TOTAL_WEEKS));
+
+// Countdown helpers
+function daysTo(date){ return Math.max(0, Math.ceil((date - today) / (24*60*60*1000))); }
+const WEEKS_LEFT      = Math.max(0, TOTAL_WEEKS - CURRENT_WEEK);
+const WEEKS_TO_TEST   = Math.max(0, TEST_WEEK - CURRENT_WEEK);
+const WEEKS_TO_EXAM   = Math.max(0, Math.ceil((FAC_EXAM_START - today) / MS_WEEK));
+
+// Week date range helper
+function weekRange(w){
+  const start = new Date(SEMESTER_START.getTime() + (w-1)*MS_WEEK);
+  const end   = new Date(start.getTime() + 4*24*60*60*1000);
+  const fmt   = d => d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+  return fmt(start) + ' – ' + fmt(end);
+}
+
+const COURSES=[
+  {code:'CLP 511',name:'Clinical Pharmacy I',color:'#f06090',credits:3,topics:[
+    'Social and Behavioural Context of Medication Use',
+    'Fundamentals of Palliative Care',
+    'Essential Drugs Used in Palliative Care',
+    'Pain Management',
+    'Drug Interactions — Mechanism, Types, Examples & Significance in Pharmacy Practice',
+    'Total Parenteral Nutrition',
+  ]},
+  {code:'PCT 512',name:'Pharmaceutics II',color:'#2ed88a',credits:3,topics:[
+    'Aerosol',
+    'Microencapsulation',
+    'Packaging Science',
+    'Micromeritics and Adjunct Slide',
+    'Nanotechnology',
+  ]},
+  {code:'PCT 511',name:'Pharmaceutics I',color:'#4ae8a0',credits:3,topics:[
+    'Pharmaceutical Equivalence and Bioequivalence',
+    'Concept Involved in the Process and Monitoring of QMS',
+    'Total Quality System with Additional Slide',
+    'HVAC',
+    'Quality Audit and Inspection (CLP) and Videos',
+    'Concept and Activity Involved in Product Launch',
+    'Quality Assurance of Specialized Types of Medicinal Products: Pharmaceutical Products, Biologics, Vet Medicine, Natural Products (PCH)',
+    'Traditional Medicine (PCG Part)',
+  ]},
+  {code:'PCH 511',name:'Pharmaceutical Chemistry (Elective)',color:'#f0c060',credits:3,topics:[
+    'Early Drug Design Steps — Terms & Terminologies: Lead Compound, Lead Optimization, Target',
+    'Advanced Drug Design',
+  ]},
+  {code:'PCL 511',name:'Pharmacology & Toxicology I',color:'#a06de8',credits:3,topics:[
+    'Thyroid Gland',
+    'Vitamins and Drugs Acting on Hormones (PCH)',
+    'Insulin, Oral Hypoglycaemic, Glucagon and Calcitonin',
+    'Chemistry of Drugs and Pharmacology of Endocrine and Nutritional Disorder',
+    'Hormone Inhibiting and Releasing Factors',
+    'Presentation Slides for Dr Akinola (Group 1–4)',
+    'Androgen and Anabolic Steroids',
+  ]},
+  {code:'CLP 515',name:'Clinical Pharmacy V',color:'#e84a7a',credits:3,topics:[
+    'Acute Rhinitis',
+    'Asthma and COPD and Journal',
+    'Respiratory Distress',
+    'Osteoarthritis and Rheumatoid Arthritis',
+  ]},
+  {code:'PCL 512',name:'Pharmacology & Toxicology II',color:'#8855d4',credits:3,topics:[
+    'Pharmacology of the Immune System',
+    'Pharmacology of Autacoids 1 & 2',
+    'Inflammation',
+    'Anti-Inflammatory Drugs',
+    'Anti-Rheumatoid',
+    'Anti-Asthmatic',
+    'Expectorants, Antitussives, Mucolytics',
+  ]},
+  {code:'PHM 511',name:'Pharmaceutical Microbiology',color:'#4ab8e8',credits:3,topics:[
+    'Nucleic Acid, Nuclear Structure, Discovery and Properties of Genetic Material',
+    'Presentation Slides (Group 1–9) for PHM',
+    'Pharmacogenetics (PCL)',
+    "Artemis Practices and Prof Iruka's",
+    'ACT Practices for Comparing Two Genes',
+    'Phylogeny',
+    'Presentation Slides for PCL Part (Dr Akinola)',
+  ]},
+  {code:'CLP 513',name:'Clinical Pharmacy III',color:'#d43a6a',credits:3,topics:[
+    'Selective Nutritional Disorder',
+    'Diabetes',
+    'Thyrotoxicosis',
+  ]},
+  {code:'SAP 511',name:'Social & Administrative Pharmacy',color:'#e8d44a',credits:2,topics:[
+    'Human Resource Management',
+    'Health Care Waste Management',
+    'Pharmacoeconomics',
+    'Healthcare Financing',
+    'Financing a Pharmaceutical Business and Community Pharmacy Management (Pharm Odukoya)',
+    'Community Pharmacy Management (Pharm Odukoya)',
+    'Presentation Slides from Pharm Dosunmu (Group 1–10)',
+    'Motivational Theories and Employer Performance',
+  ]},
+  {code:'PCY 513',name:'Pharmacokinetics',color:'#e8834a',credits:2,topics:[
+    'Introduction to One Health Concept',
+    'Veterinary Epidemiology for Pharmacists (CLP)',
+    'Veterinary Drugs and Environment (PCL)',
+    'Veterinary Pharmacy & Agrochemicals (PCG)',
+    'Major Chemical Classes in Veterinary Drugs (PCH)',
+    'Antibiotics and Growth Promoters (PHM)',
+    'Formulation of Veterinary Dosage Form 1 (PCT)',
+    'Formulation of Veterinary Dosage Form 2 — Oral, Parenteral and Injectables (PCT)',
+    'Pharmacology of Vet Drugs Used in Treatment of Selected Zoonotic Diseases (PCL)',
+    'Poison and Antidote (CLP)',
+    'Prof Oyindamola Group Presentation Slides (Group 1–9)',
+  ]},
+];
+
+let isAdmin=true;
+let done={};       // {code:[idx,...]}
+let pending={};    // {code:true} unsaved changes
+let openCourse=null;
+
+function load(){
+  try{const s=localStorage.getItem('edunest_topics_v3');if(s)done=JSON.parse(s);}catch(e){}
+  COURSES.forEach(c=>{if(!done[c.code])done[c.code]=[];});
+}
+function persist(){localStorage.setItem('edunest_topics_v3',JSON.stringify(done));}
+function sf(c){return c.replace(/\s/g,'_');}
+
+/* ── INIT ── */
+load();
+buildWeekPills();
+animateBar();
+buildCourses();
+calcOverview();
+if(CURRENT_WEEK===TEST_WEEK)setTimeout(()=>{spawnConf();document.getElementById('testModal').classList.add('open');},800);
+
+/* ── WEEK PILLS ── */
+function buildWeekPills(){
+  const lbls={6:'Test',11:'Rev'};
+  // Populate dynamic values
+  const cwb = document.getElementById('curWeekBig');
+  if(cwb) cwb.textContent = CURRENT_WEEK;
+  const cwr = document.getElementById('curWeekRange');
+  if(cwr) cwr.textContent = weekRange(CURRENT_WEEK);
+  const ssl = document.getElementById('ssWeeksLeft');
+  if(ssl) ssl.textContent = WEEKS_LEFT;
+  const sst = document.getElementById('ssWeeksTest');
+  if(sst) sst.textContent = WEEKS_TO_TEST;
+  const sse = document.getElementById('ssWeeksExam');
+  if(sse) sse.textContent = WEEKS_TO_EXAM;
+  const ovt = document.getElementById('ovWeeksTest');
+  if(ovt) ovt.textContent = WEEKS_TO_TEST;
+
+  document.getElementById('weekPills').innerHTML=Array.from({length:TOTAL_WEEKS},(_,i)=>{
+    const w=i+1;
+    let cl=w<CURRENT_WEEK?'past':w===CURRENT_WEEK?'curr':'fut';
+    if(w===TEST_WEEK) cl=(w===CURRENT_WEEK?'curr ':'')+' test';
+    if(w===REVISION_WEEK) cl=(w===CURRENT_WEEK?'curr ':'')+' exam';
+    return `<div class="wp ${cl}" title="Week ${w}: ${weekRange(w)}"><div class="wn">${w}</div>${lbls[w]?`<div class="wl">${lbls[w]}</div>`:''}</div>`;
+  }).join('');
+}
+
+function animateBar(){
+  const p=Math.round((CURRENT_WEEK/TOTAL_WEEKS)*100);
+  document.getElementById('semPct').textContent=p+'%';
+  setTimeout(()=>document.getElementById('semBar').style.width=p+'%',300);
+}
+
+/* ── OVERVIEW ── */
+function calcOverview(){
+  const total=COURSES.reduce((a,c)=>a+c.topics.length,0);
+  const d=COURSES.reduce((a,c)=>a+(done[c.code]||[]).length,0);
+  const p=total?Math.round((d/total)*100):0;
+  document.getElementById('ovDone').textContent=d;
+  document.getElementById('ovDoneSub').textContent='out of '+total+' total';
+  document.getElementById('ovPct').textContent=p+'%';
+  document.getElementById('ovPctSub').textContent=p>=75?'?? Great pace!':p>=40?'?? Keeping up':'?? Just getting started';
+  document.getElementById('ovLeft').textContent=total-d;
+}
+
+/* ── COURSES ── */
+function buildCourses(){
+  document.getElementById('courseList').innerHTML=COURSES.map(c=>{
+    const d=(done[c.code]||[]);
+    const total=c.topics.length;
+    const pct=total?Math.round((d.length/total)*100):0;
+    const isOpen=openCourse===c.code;
+    const id=sf(c.code);
+    return `
+    <div class="cpc" id="cpc_${id}">
+      <div class="cpc-hdr ${isOpen?'open':''}" onclick="toggleC('${c.code}')">
+        <div class="cpc-bar" style="background:${c.color};"></div>
+        <div class="cpc-code" style="color:${c.color};">${c.code}</div>
+        <div class="cpc-name">${c.name} <span style="font-size:.7rem;color:var(--muted);margin-left:4px;">${c.credits} cr</span></div>
+        <div class="cpc-pw">
+          <div class="cpc-pb"><div class="cpc-pf" style="width:${pct}%;background:linear-gradient(90deg,${c.color},${c.color}66);"></div></div>
+          <div class="cpc-pt">${d.length} / ${total} topics covered</div>
+        </div>
+        <div class="cpc-pct" style="color:${pct===100?'var(--safe)':pct>0?c.color:'var(--muted)'};">${pct}%</div>
+        <div class="cpc-chev">▾</div>
+      </div>
+      <div class="cpc-body ${isOpen?'open':''}">
+        <div class="topics-grid">
+          ${c.topics.map((t,ti)=>{
+            const isDone=d.includes(ti);
+            return `<div class="t-row ${isDone?'done':''}" id="tr_${id}_${ti}">
+              ${isAdmin
+                ?`<div class="t-chk ${isDone?'on':''}" onclick="tickTopic('${c.code}',${ti})" title="Mark as ${isDone?'not ':''}covered"></div>`
+                :`<div class="t-icon">${isDone?'✅':'⬜'}</div>`
+              }
+              <div class="t-num">${String(ti+1).padStart(2,'0')}</div>
+              <div class="t-text">${t}</div>
+            </div>`;
+          }).join('')}
+        </div>
+        ${isAdmin?`
+        <div class="save-bar ${pending[c.code]?'show':''}" id="sb_${id}">
+          <span>Unsaved changes for ${c.code}</span>
+          <button class="save-btn" onclick="saveC('${c.code}')">?? Save — Make Visible to Students</button>
+        </div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleC(code){
+  openCourse=openCourse===code?null:code;
+  buildCourses();
+}
+
+/* ── TICK TOPIC ── */
+function tickTopic(code,idx){
+  if(!isAdmin)return;
+  const arr=[...(done[code]||[])];
+  const pos=arr.indexOf(idx);
+  if(pos===-1)arr.push(idx);else arr.splice(pos,1);
+  done[code]=arr;
+  pending[code]=true;
+
+  /* update just this row live — no full re-render */
+  const row=document.getElementById(`tr_${sf(code)}_${idx}`);
+  const chk=row?.querySelector('.t-chk');
+  if(row){
+    const now=arr.includes(idx);
+    row.classList.toggle('done',now);
+    if(chk){chk.classList.toggle('on',now);}
+  }
+  /* show save bar */
+  const sb=document.getElementById('sb_'+sf(code));
+  if(sb)sb.classList.add('show');
+  /* update header live */
+  refreshHeader(code);
+  calcOverview();
+}
+
+function refreshHeader(code){
+  const c=COURSES.find(x=>x.code===code);
+  if(!c)return;
+  const d=done[code]||[];
+  const pct=Math.round((d.length/c.topics.length)*100);
+  const el=document.querySelector(`#cpc_${sf(code)} .cpc-pct`);
+  const fill=document.querySelector(`#cpc_${sf(code)} .cpc-pf`);
+  const txt=document.querySelector(`#cpc_${sf(code)} .cpc-pt`);
+  if(el){el.textContent=pct+'%';el.style.color=pct===100?'var(--safe)':pct>0?c.color:'var(--muted)';}
+  if(fill)fill.style.width=pct+'%';
+  if(txt)txt.textContent=`${d.length} / ${c.topics.length} topics covered`;
+}
+
+function saveC(code){
+  persist();
+  delete pending[code];
+  const sb=document.getElementById('sb_'+sf(code));
+  if(sb)sb.classList.remove('show');
+  showToast(`✅ ${code} saved — all students can now see the updated topics!`);
+}
+
+/* ── ADMIN TOGGLE ── */
+function toggleAdmin(){
+  /* auto-save any pending */
+  if(Object.keys(pending).length){persist();pending={};}
+  isAdmin=!isAdmin;
+  document.getElementById('adminToggle').classList.toggle('on',isAdmin);
+  document.getElementById('adminLabel').textContent=isAdmin?'Admin':'Student';
+  document.getElementById('adminLabel').style.color=isAdmin?'var(--accent)':'var(--muted2)';
+  document.getElementById('adminHint').style.display=isAdmin?'inline':'none';
+  buildCourses();
+  showToast(isAdmin?'?? Admin mode — tick topics to mark them as covered':'?? Student view — showing covered topics');
+}
+
+/* ── TEST WEEK MODAL ── */
+function spawnConf(){
+  const w=document.getElementById('confWrap');w.innerHTML='';
+  const cols=['#fbbf24','#c084fc','#4ae8a0','#f87171','#4ab8e8','#f0c060'];
+  for(let i=0;i<40;i++){
+    const el=document.createElement('div');el.className='conf';
+    el.style.cssText=`left:${Math.random()*100}%;background:${cols[i%cols.length]};animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()*2}s;width:${5+Math.random()*7}px;height:${5+Math.random()*7}px;border-radius:${Math.random()>.5?'50%':'2px'};`;
+    w.appendChild(el);
+  }
+}
+function openTestModal(){spawnConf();document.getElementById('testModal').classList.add('open');}
+function closeTestModal(){document.getElementById('testModal').classList.remove('open');}
+
+/* ── TOAST ── */
+let tt;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toastMsg').textContent=msg;
+  t.classList.add('show');clearTimeout(tt);
+  tt=setTimeout(()=>t.classList.remove('show'),4000);
+}
+</script>
+<script id="nav-sidebar-js">
+(function(){
+  try{
+    const u=JSON.parse(localStorage.getItem('eq_auth_user')||'{}');
+    const name=u.name||u.email||'';
+    const initials=name.split(' ').map(n=>n[0]).slice(0,2).join('').toUpperCase()||'?';
+    const el=document.getElementById('nsbAv');
+    const nl=document.getElementById('nsbName');
+    const rl=document.getElementById('nsbRole');
+    if(el)el.textContent=initials;
+    if(nl)nl.textContent=name.split(' ')[0]||name;
+    if(rl){rl.textContent=u.role==='admin'?'⚡ Admin':'🎓 Student';if(u.role==='admin'&&el)el.style.background='linear-gradient(135deg,#f5c842,#e8834a)';}
+  }catch(e){}
+  document.body.classList.add('nsb-push');
+  window.nsbToggle=function(){document.getElementById('navSidebar').classList.toggle('mob-open');document.getElementById('nsbBack').classList.toggle('show');};
+  window.nsbClose=function(){document.getElementById('navSidebar').classList.remove('mob-open');document.getElementById('nsbBack').classList.remove('show');};
+})();
+</script>
+</body>
+</html>

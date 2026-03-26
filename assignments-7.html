@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Destacado 500L — Assignments</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Instrument+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#07090f;
+  --surface:#0d1018;
+  --card:#131720;
+  --card2:#181e2c;
+  --border:#1c2235;
+  --border2:#252e45;
+  --text:#dde2f0;
+  --muted:#4e5a78;
+  --muted2:#7a8aaa;
+
+  --pcy:#e8834a;
+  --pct:#4ae8a0;
+  --clp:#e84a7a;
+  --pcl:#a06de8;
+  --sap:#e8d44a;
+  --phm:#4ab8e8;
+  --pch:#f0c060;
+  --prac:#34d399;
+
+  --urgent:#f87171;
+  --warning:#fbbf24;
+  --safe:#4ae8a0;
+  --expired:#4e5a78;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Instrument Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:999;opacity:.022;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ── TOPBAR ── */
+.topbar{
+  height:64px;background:rgba(7,9,15,.95);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 40px;gap:20px;
+  position:sticky;top:0;z-index:50;
+}
+.tb-logo{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;color:var(--clp);letter-spacing:-.5px;}
+.tb-logo span{color:var(--text);}
+.tb-divider{width:1px;height:20px;background:var(--border2);}
+.tb-title{font-size:.83rem;color:var(--muted2);font-weight:500;}
+.tb-spacer{flex:1;}
+.admin-toggle-wrap{display:flex;align-items:center;gap:10px;font-size:.78rem;}
+.admin-toggle-wrap .label-off{color:var(--muted);}
+.admin-toggle-wrap .label-on{color:var(--clp);font-weight:600;}
+.toggle{width:42px;height:24px;background:var(--border2);border-radius:20px;cursor:pointer;position:relative;transition:background .25s;flex-shrink:0;}
+.toggle.on{background:var(--clp);}
+.toggle::after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .25s;box-shadow:0 1px 4px rgba(0,0,0,.4);}
+.toggle.on::after{transform:translateX(18px);}
+.new-asgn-btn{
+  display:flex;align-items:center;gap:8px;
+  padding:9px 18px;border-radius:12px;border:none;cursor:pointer;
+  font-size:.82rem;font-weight:600;font-family:'Instrument Sans',sans-serif;
+  background:var(--clp);color:#fff;
+  transition:all .22s;
+}
+.new-asgn-btn:hover{filter:brightness(1.12);transform:translateY(-1px);}
+.new-asgn-btn.hidden{display:none!important;}
+
+/* ── PAGE ── */
+.page{max-width:1080px;margin:0 auto;padding:40px 40px 80px;}
+
+/* ── HERO ── */
+.hero{margin-bottom:40px;position:relative;}
+.hero-eyebrow{font-size:.68rem;text-transform:uppercase;letter-spacing:.2em;color:var(--clp);font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.hero-eyebrow::before{content:'';display:inline-block;width:18px;height:2px;background:var(--clp);}
+.hero h1{font-family:'Syne',sans-serif;font-size:2.6rem;font-weight:800;line-height:1.05;letter-spacing:-1px;}
+.hero h1 em{font-style:normal;color:var(--clp);}
+.hero-sub{font-size:.88rem;color:var(--muted2);margin-top:10px;line-height:1.7;}
+
+/* ── STATS ROW ── */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:36px;}
+.stat-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:18px;padding:20px 22px;
+  position:relative;overflow:hidden;
+  transition:border .2s;
+}
+.stat-card::after{content:'';position:absolute;top:-24px;right:-24px;width:72px;height:72px;border-radius:50%;opacity:.08;}
+.stat-card:nth-child(1)::after{background:var(--clp);}
+.stat-card:nth-child(2)::after{background:var(--warning);}
+.stat-card:nth-child(3)::after{background:var(--urgent);}
+.stat-card:nth-child(4)::after{background:var(--safe);}
+.stat-val{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;line-height:1;}
+.stat-label{font-size:.72rem;color:var(--muted2);margin-top:5px;text-transform:uppercase;letter-spacing:.07em;}
+
+/* ── FILTER BAR ── */
+.filter-bar{display:flex;gap:8px;margin-bottom:28px;flex-wrap:wrap;align-items:center;}
+.filter-btn{
+  padding:7px 16px;border-radius:20px;border:1px solid var(--border);
+  background:transparent;color:var(--muted2);cursor:pointer;
+  font-size:.77rem;font-weight:600;font-family:'Instrument Sans',sans-serif;
+  transition:all .2s;
+}
+.filter-btn.active{background:var(--clp);border-color:var(--clp);color:#fff;}
+.filter-btn:hover:not(.active){border-color:var(--border2);color:var(--text);}
+.filter-spacer{flex:1;}
+.sort-select{
+  background:var(--card);border:1px solid var(--border);
+  color:var(--muted2);border-radius:10px;padding:7px 12px;
+  font-size:.77rem;font-family:'Instrument Sans',sans-serif;outline:none;
+  cursor:pointer;transition:border .2s;
+}
+.sort-select:focus{border-color:var(--border2);}
+
+/* ── ASSIGNMENT CARD ── */
+.assignments-list{display:flex;flex-direction:column;gap:16px;}
+
+.asgn-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:20px;overflow:hidden;
+  transition:border .25s,transform .2s;
+  animation:slideIn .35s cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes slideIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.asgn-card:hover{transform:translateY(-2px);}
+.asgn-card.urgent{border-color:rgba(248,113,113,.3);}
+.asgn-card.warning{border-color:rgba(251,191,36,.25);}
+.asgn-card.safe{border-color:rgba(74,232,160,.2);}
+.asgn-card.expired{border-color:var(--border);opacity:.6;}
+
+/* Left accent bar */
+.asgn-card::before{
+  content:'';display:block;height:3px;width:100%;
+}
+.asgn-card.urgent::before{background:linear-gradient(90deg,var(--urgent),transparent);}
+.asgn-card.warning::before{background:linear-gradient(90deg,var(--warning),transparent);}
+.asgn-card.safe::before{background:linear-gradient(90deg,var(--safe),transparent);}
+.asgn-card.expired::before{background:linear-gradient(90deg,var(--muted),transparent);}
+
+.asgn-inner{padding:22px 26px;}
+.asgn-top{display:flex;align-items:flex-start;gap:16px;margin-bottom:16px;}
+.asgn-course-badge{
+  padding:5px 12px;border-radius:20px;font-size:.7rem;font-weight:800;
+  text-transform:uppercase;letter-spacing:.08em;border:1px solid;
+  white-space:nowrap;flex-shrink:0;margin-top:2px;
+}
+.asgn-meta-right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px;}
+.status-badge{
+  padding:4px 12px;border-radius:20px;font-size:.68rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.08em;
+}
+.status-live{background:rgba(74,232,160,.12);color:var(--safe);border:1px solid rgba(74,232,160,.25);}
+.status-urgent{background:rgba(248,113,113,.12);color:var(--urgent);border:1px solid rgba(248,113,113,.25);}
+.status-warning{background:rgba(251,191,36,.12);color:var(--warning);border:1px solid rgba(251,191,36,.25);}
+.status-expired{background:rgba(78,90,120,.12);color:var(--muted2);border:1px solid var(--border);}
+
+.asgn-title{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:6px;line-height:1.3;}
+.asgn-desc{font-size:.84rem;color:var(--muted2);line-height:1.7;margin-bottom:16px;}
+
+/* Attached content pill */
+.asgn-attachments{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+.attach-chip{
+  display:flex;align-items:center;gap:6px;
+  padding:6px 12px;border-radius:10px;
+  background:var(--surface);border:1px solid var(--border2);
+  font-size:.75rem;color:var(--muted2);cursor:pointer;
+  transition:all .2s;
+}
+.attach-chip:hover{border-color:var(--clp);color:var(--text);}
+
+/* Countdown */
+.asgn-footer{
+  display:flex;align-items:center;gap:20px;flex-wrap:wrap;
+  padding-top:16px;border-top:1px solid var(--border);
+}
+.countdown-wrap{display:flex;align-items:center;gap:10px;}
+.countdown-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:600;}
+.countdown-display{display:flex;gap:6px;}
+.cd-unit{
+  display:flex;flex-direction:column;align-items:center;
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:10px;padding:6px 10px;min-width:44px;
+}
+.cd-val{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;line-height:1;}
+.cd-lbl{font-size:.55rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-top:2px;}
+.cd-sep{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;color:var(--muted);align-self:center;margin-top:-4px;}
+
+.deadline-text{font-size:.78rem;color:var(--muted2);}
+.deadline-text strong{color:var(--text);}
+
+/* Submit / info links */
+.asgn-links{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap;}
+.link-btn{
+  display:flex;align-items:center;gap:6px;
+  padding:8px 16px;border-radius:10px;
+  font-size:.78rem;font-weight:600;cursor:pointer;
+  font-family:'Instrument Sans',sans-serif;
+  transition:all .2s;text-decoration:none;border:1px solid;
+}
+.link-btn.submit{background:var(--clp);border-color:var(--clp);color:#fff;}
+.link-btn.submit:hover{filter:brightness(1.1);}
+.link-btn.email{background:transparent;border-color:var(--border2);color:var(--muted2);}
+.link-btn.email:hover{border-color:var(--clp);color:var(--clp);}
+.link-btn.view{background:transparent;border-color:var(--border2);color:var(--muted2);}
+.link-btn.view:hover{border-color:var(--muted2);color:var(--text);}
+.link-btn.expired-btn{background:transparent;border-color:var(--border);color:var(--muted);cursor:not-allowed;}
+
+/* Admin actions */
+.admin-actions{
+  display:none;
+  padding:12px 26px;
+  background:rgba(255,255,255,.02);
+  border-top:1px solid var(--border);
+  gap:8px;align-items:center;
+}
+.admin-actions.visible{display:flex;}
+.admin-edit-btn{
+  padding:6px 14px;border-radius:8px;border:1px solid var(--border2);
+  background:transparent;color:var(--muted2);cursor:pointer;
+  font-size:.75rem;font-family:'Instrument Sans',sans-serif;transition:all .2s;
+}
+.admin-edit-btn:hover{border-color:var(--border2);color:var(--text);}
+.admin-del-btn{
+  padding:6px 14px;border-radius:8px;border:1px solid rgba(248,113,113,.25);
+  background:transparent;color:var(--urgent);cursor:pointer;
+  font-size:.75rem;font-family:'Instrument Sans',sans-serif;transition:all .2s;
+}
+.admin-del-btn:hover{background:rgba(248,113,113,.08);}
+.admin-badge{font-size:.68rem;color:var(--muted);margin-left:auto;}
+
+/* ── EMPTY STATE ── */
+.empty-state{
+  text-align:center;padding:80px 40px;
+  border:1px dashed var(--border);border-radius:20px;
+  color:var(--muted);
+}
+.empty-state .e-icon{font-size:3rem;margin-bottom:16px;}
+.empty-state h3{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;margin-bottom:8px;color:var(--muted2);}
+.empty-state p{font-size:.83rem;line-height:1.6;}
+
+/* ── MODAL ── */
+.modal-bg{
+  position:fixed;inset:0;background:rgba(0,0,0,.75);
+  backdrop-filter:blur(8px);z-index:200;
+  display:none;align-items:flex-start;justify-content:center;
+  padding:40px 20px;overflow-y:auto;
+}
+.modal-bg.open{display:flex;animation:fadeBg .2s;}
+@keyframes fadeBg{from{opacity:0}to{opacity:1}}
+.modal{
+  background:var(--card2);border:1px solid var(--border2);
+  border-radius:24px;width:100%;max-width:580px;
+  padding:36px;animation:popUp .3s cubic-bezier(.16,1,.3,1);
+  position:relative;margin:auto;
+}
+@keyframes popUp{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.modal-close{
+  position:absolute;top:16px;right:16px;
+  width:32px;height:32px;border-radius:8px;
+  background:var(--surface);border:1px solid var(--border);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  color:var(--muted);font-size:.9rem;transition:all .2s;
+}
+.modal-close:hover{color:var(--text);}
+.modal h2{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;margin-bottom:4px;}
+.modal-sub{font-size:.8rem;color:var(--muted2);margin-bottom:28px;}
+
+.m-field{margin-bottom:18px;}
+.m-field label{display:block;font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:7px;font-weight:600;}
+.m-field input,.m-field select,.m-field textarea{
+  width:100%;background:var(--surface);border:1px solid var(--border2);
+  border-radius:12px;padding:11px 15px;color:var(--text);
+  font-size:.88rem;outline:none;font-family:'Instrument Sans',sans-serif;
+  transition:border .2s,box-shadow .2s;
+}
+.m-field input:focus,.m-field select:focus,.m-field textarea:focus{
+  border-color:var(--clp);box-shadow:0 0 0 3px rgba(232,74,122,.1);
+}
+.m-field textarea{resize:vertical;min-height:100px;line-height:1.6;}
+.m-field select option{background:var(--card2);}
+.m-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+
+/* Content type toggle */
+.content-type-tabs{display:flex;gap:0;background:var(--surface);border:1px solid var(--border2);border-radius:12px;overflow:hidden;margin-bottom:14px;}
+.ct-tab{
+  flex:1;padding:9px;text-align:center;cursor:pointer;
+  font-size:.78rem;font-weight:600;color:var(--muted2);
+  transition:all .2s;border:none;background:transparent;
+  font-family:'Instrument Sans',sans-serif;
+}
+.ct-tab.active{background:var(--clp);color:#fff;}
+
+/* Drop zone */
+.drop-zone{
+  border:2px dashed var(--border2);border-radius:14px;
+  padding:32px;text-align:center;cursor:pointer;
+  transition:border .2s,background .2s;
+}
+.drop-zone:hover,.drop-zone.drag{border-color:var(--clp);background:rgba(232,74,122,.04);}
+.dz-icon{font-size:2rem;margin-bottom:8px;}
+.dz-text{font-size:.82rem;font-weight:500;margin-bottom:4px;}
+.dz-sub{font-size:.73rem;color:var(--muted);}
+.dz-browse{color:var(--clp);text-decoration:underline;}
+.file-queue{display:flex;flex-direction:column;gap:6px;margin-top:10px;}
+.fq-item{
+  display:flex;align-items:center;gap:10px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:8px 12px;font-size:.78rem;
+}
+.fq-remove{margin-left:auto;cursor:pointer;color:var(--muted);transition:color .2s;}
+.fq-remove:hover{color:var(--urgent);}
+
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:24px;}
+.btn-cancel{padding:10px 20px;border-radius:12px;border:1px solid var(--border2);background:transparent;color:var(--muted2);cursor:pointer;font-size:.85rem;font-family:'Instrument Sans',sans-serif;transition:all .2s;}
+.btn-cancel:hover{color:var(--text);}
+.btn-post{padding:10px 28px;border-radius:12px;border:none;cursor:pointer;font-size:.85rem;font-weight:600;font-family:'Instrument Sans',sans-serif;background:var(--clp);color:#fff;transition:all .2s;}
+.btn-post:hover{filter:brightness(1.1);transform:translateY(-1px);}
+.btn-post:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+
+/* Image preview */
+.img-preview{
+  width:100%;max-height:200px;object-fit:cover;
+  border-radius:12px;margin-top:10px;border:1px solid var(--border);
+}
+
+/* ── TOAST ── */
+#toast{
+  position:fixed;bottom:24px;right:24px;
+  background:var(--card2);border:1px solid var(--border2);
+  border-radius:14px;padding:14px 20px;
+  display:none;align-items:center;gap:10px;
+  font-size:.83rem;z-index:500;
+  box-shadow:0 12px 40px rgba(0,0,0,.6);
+  animation:slideUp .3s cubic-bezier(.16,1,.3,1);
+}
+#toast.show{display:flex;}
+@keyframes slideUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+
+@media(max-width:700px){
+  .stats-row{grid-template-columns:repeat(2,1fr);}
+  .page{padding:24px 16px 60px;}
+  .hero h1{font-size:2rem;}
+  .topbar{padding:0 16px;gap:12px;}
+  .asgn-footer{flex-direction:column;align-items:flex-start;}
+  .asgn-links{margin-left:0;}
+  .m-row{grid-template-columns:1fr;}
+}
+</style>
+<style id="nav-sidebar-css">
+:root{--nsb-w:64px;--nsb-exp:220px;}
+.nsb{position:fixed;top:0;left:0;height:100vh;width:var(--nsb-w);background:#0a0c14;border-right:1px solid #1c2235;display:flex;flex-direction:column;z-index:200;transition:width .3s cubic-bezier(.16,1,.3,1);overflow:hidden;}
+.nsb:hover{width:var(--nsb-exp);}
+.nsb:hover .nsb-lbl,.nsb:hover .nsb-logo-txt,.nsb:hover .nsb-foot-txt{opacity:1;transform:translateX(0);}
+.nsb-logo{height:64px;display:flex;align-items:center;padding:0 16px;gap:10px;border-bottom:1px solid #1c2235;flex-shrink:0;text-decoration:none;}
+.nsb-logo-ico{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#c084fc,#e84a7a);display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0;}
+.nsb-logo-txt{font-family:'Syne',sans-serif;font-size:.88rem;font-weight:900;color:#c084fc;white-space:nowrap;opacity:0;transition:opacity .2s .05s;line-height:1.2;}
+.nsb-logo-txt span{color:#dde2f0;}
+.nsb-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:8px 0;}
+.nsb-item{display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;border-radius:0 12px 12px 0;margin-right:8px;transition:background .15s;position:relative;text-decoration:none;white-space:nowrap;}
+.nsb-item:hover{background:#131720;}
+.nsb-item.active{background:#181e2c;}
+.nsb-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:0 3px 3px 0;background:var(--ni-color,#c084fc);}
+.nsb-ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0;background:#131720;}
+.nsb-item:hover .nsb-ico,.nsb-item.active .nsb-ico{background:#1c2235;}
+.nsb-lbl{font-family:'Instrument Sans',sans-serif;font-size:.79rem;font-weight:500;color:#7a8aaa;opacity:0;transition:opacity .15s,transform .2s;transform:translateX(-6px);}
+.nsb-item.active .nsb-lbl{color:#dde2f0;font-weight:600;}
+.nsb-div{height:1px;background:#1c2235;margin:5px 8px;flex-shrink:0;}
+.nsb-foot{padding:12px 14px;border-top:1px solid #1c2235;display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.nsb-foot-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#c084fc,#4ab8e8);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:.75rem;font-weight:800;color:#0a0c14;flex-shrink:0;}
+.nsb-foot-txt{opacity:0;transition:opacity .15s;white-space:nowrap;line-height:1.3;}
+.nsb-foot-name{font-size:.77rem;font-weight:600;color:#dde2f0;}
+.nsb-foot-role{font-size:.65rem;color:#4e5a78;}
+.nsb-push{margin-left:var(--nsb-w) !important;}
+.nsb-mob-btn{display:none;width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid #1c2235;cursor:pointer;align-items:center;justify-content:center;font-size:1rem;color:#dde2f0;flex-shrink:0;}
+.nsb-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:199;}
+@media(max-width:768px){
+  .nsb{transform:translateX(-100%);width:var(--nsb-exp) !important;transition:transform .3s cubic-bezier(.16,1,.3,1);box-shadow:8px 0 40px rgba(0,0,0,.8);}
+  .nsb.mob-open{transform:translateX(0) !important;}
+  .nsb .nsb-lbl,.nsb .nsb-logo-txt,.nsb .nsb-foot-txt{opacity:1 !important;transform:none !important;}
+  .nsb-push{margin-left:0 !important;}
+  .nsb-mob-btn{display:flex !important;position:relative !important;}
+  .nsb-backdrop.show{display:block;}
+}
+@media(min-width:769px){.nsb-mob-btn{display:none !important;}}
+</style>
+</head>
+<body>
+<div class="nsb-backdrop" id="nsbBack" onclick="nsbClose()"></div>
+<nav class="nsb" id="navSidebar">
+  <a class="nsb-logo" href="index.html"><div class="nsb-logo-ico">💊</div><div class="nsb-logo-txt">Destacado<span> 500L</span></div></a>
+  <div class="nsb-nav">
+    <a class="nsb-item " href="index.html" style="--ni-color:#c084fc;" data-page="index">
+      <div class="nsb-ico">🏠</div><span class="nsb-lbl">Home</span>
+    </a>
+    <div class="nsb-div"></div>
+    <a class="nsb-item " href="course-materials.html" style="--ni-color:#e8834a;" data-page="course-materials">
+      <div class="nsb-ico">📚</div><span class="nsb-lbl">Course Materials</span>
+    </a>
+    <a class="nsb-item " href="timetable.html" style="--ni-color:#4ab8e8;" data-page="timetable">
+      <div class="nsb-ico">📅</div><span class="nsb-lbl">Timetable</span>
+    </a>
+    <a class="nsb-item active" href="assignments.html" style="--ni-color:#e84a7a;" data-page="assignments">
+      <div class="nsb-ico">📝</div><span class="nsb-lbl">Assignments</span>
+    </a>
+    <a class="nsb-item " href="progress-tracker.html" style="--ni-color:#c084fc;" data-page="progress-tracker">
+      <div class="nsb-ico">📊</div><span class="nsb-lbl">Progress Tracker</span>
+    </a>
+    <div class="nsb-div"></div>
+    <a class="nsb-item " href="announcements.html" style="--ni-color:#f5c842;" data-page="announcements">
+      <div class="nsb-ico">📢</div><span class="nsb-lbl">Announcements</span>
+    </a>
+    <a class="nsb-item " href="student-profiles.html" style="--ni-color:#4ae8a0;" data-page="student-profiles">
+      <div class="nsb-ico">👥</div><span class="nsb-lbl">Student Profiles</span>
+    </a>
+    <div class="nsb-div"></div>
+    <a class="nsb-item " href="quiz-bot.html" style="--ni-color:#a78bfa;" data-page="quiz-bot">
+      <div class="nsb-ico">🧠</div><span class="nsb-lbl">Quiz Bot</span>
+    </a>
+    <a class="nsb-item " href="recorded-classes.html" style="--ni-color:#2AABEE;" data-page="recorded-classes">
+      <div class="nsb-ico">🎬</div><span class="nsb-lbl">Recorded Classes</span>
+    </a>
+    <div class="nsb-div"></div>
+    <a class="nsb-item " href="notifications.html" style="--ni-color:#fbbf24;" data-page="notifications">
+      <div class="nsb-ico">🔔</div><span class="nsb-lbl">Notifications</span>
+    </a>
+    <a class="nsb-item " href="gallery.html" style="--ni-color:#f472b6;" data-page="gallery">
+      <div class="nsb-ico">🖼️</div><span class="nsb-lbl">Gallery</span>
+    </a>
+  </div>
+  <div class="nsb-foot">
+    <div class="nsb-foot-av" id="nsbAv">?</div>
+    <div class="nsb-foot-txt"><div class="nsb-foot-name" id="nsbName">—</div><div class="nsb-foot-role" id="nsbRole">Student</div></div>
+  </div>
+</nav>
+
+<div id="toast"><span id="toastMsg"></span></div>
+
+<!-- NEW / EDIT ASSIGNMENT MODAL -->
+<div class="modal-bg" id="asgnModal">
+  <div class="modal">
+    <div class="modal-close" onclick="closeModal()">✕</div>
+    <h2 id="modalTitle">Post New Assignment</h2>
+    <div class="modal-sub">Fill in the details below. Students will see this immediately once posted.</div>
+
+    <div class="m-row">
+      <div class="m-field">
+        <label>Course Code</label>
+        <select id="fCourse">
+          <option value="PCY 513">PCY 513 — Pharmacokinetics</option>
+          <option value="PCT 511">PCT 511 — Pharmaceutics I</option>
+          <option value="PCT 512">PCT 512 — Pharmaceutics II</option>
+          <option value="CLP 515">CLP 515 — Clinical Pharmacy V</option>
+          <option value="CLP 511">CLP 511 — Clinical Pharmacy I</option>
+          <option value="CLP 513">CLP 513 — Clinical Pharmacy III</option>
+          <option value="PCL 511">PCL 511 — Pharmacology I</option>
+          <option value="PCL 512">PCL 512 — Pharmacology II</option>
+          <option value="SAP 511">SAP 511 — Social & Admin</option>
+          <option value="PHM 511">PHM 511 — Microbiology</option>
+          <option value="PCH 511">PCH 511 — Pharm Chemistry</option>
+        </select>
+      </div>
+      <div class="m-field">
+        <label>Assignment Type</label>
+        <select id="fType">
+          <option>Individual Assignment</option>
+          <option>Group Assignment</option>
+          <option>Essay</option>
+          <option>Lab Report</option>
+          <option>Presentation</option>
+          <option>Research Paper</option>
+          <option>Case Study</option>
+          <option>Problem Set</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="m-field">
+      <label>Assignment Title</label>
+      <input type="text" id="fTitle" placeholder="e.g. Drug Metabolism Pathways — Case Analysis"/>
+    </div>
+
+    <div class="m-field">
+      <label>Assignment Content</label>
+      <div class="content-type-tabs">
+        <button class="ct-tab active" onclick="setContentType('text',this)">?? Text</button>
+        <button class="ct-tab" onclick="setContentType('file',this)">?? File</button>
+        <button class="ct-tab" onclick="setContentType('image',this)">?? Image</button>
+        <button class="ct-tab" onclick="setContentType('both',this)">?? + ?? Both</button>
+      </div>
+
+      <div id="textContent">
+        <textarea id="fDesc" placeholder="Type the full assignment instructions here…"></textarea>
+      </div>
+      <div id="fileContent" style="display:none;">
+        <div class="drop-zone" id="dropZone"
+          ondragover="dzOver(event)" ondragleave="dzLeave()" ondrop="dzDrop(event)"
+          onclick="document.getElementById('fileInput').click()">
+          <div class="dz-icon">??</div>
+          <div class="dz-text">Drag & drop assignment file</div>
+          <div class="dz-sub">or <span class="dz-browse">browse</span> · PDF, DOCX, PPTX, ZIP</div>
+        </div>
+        <input type="file" id="fileInput" multiple style="display:none" onchange="handleFiles(this.files)"/>
+        <div class="file-queue" id="fileQueue"></div>
+      </div>
+      <div id="imageContent" style="display:none;">
+        <div class="drop-zone" onclick="document.getElementById('imgInput').click()" style="padding:20px;">
+          <div class="dz-icon">??</div>
+          <div class="dz-text">Click to upload image</div>
+          <div class="dz-sub">PNG, JPG, WEBP</div>
+        </div>
+        <input type="file" id="imgInput" accept="image/*" style="display:none" onchange="handleImage(this)"/>
+        <img id="imgPreview" class="img-preview" style="display:none;"/>
+      </div>
+      <div id="bothContent" style="display:none;">
+        <textarea id="fDescBoth" placeholder="Type instructions here…" style="margin-bottom:10px;width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:11px 15px;color:var(--text);font-size:.88rem;outline:none;font-family:'Instrument Sans',sans-serif;resize:vertical;min-height:80px;"></textarea>
+        <div class="drop-zone" style="padding:20px;" onclick="document.getElementById('bothFileInput').click()">
+          <div class="dz-icon">??</div>
+          <div class="dz-text">Attach supporting files</div>
+          <div class="dz-sub">PDF, DOCX, PPTX, Images</div>
+        </div>
+        <input type="file" id="bothFileInput" multiple style="display:none" onchange="handleBothFiles(this.files)"/>
+        <div class="file-queue" id="bothFileQueue"></div>
+      </div>
+    </div>
+
+    <div class="m-row">
+      <div class="m-field">
+        <label>Deadline Date</label>
+        <input type="date" id="fDate"/>
+      </div>
+      <div class="m-field">
+        <label>Deadline Time</label>
+        <input type="time" id="fTime" value="23:59"/>
+      </div>
+    </div>
+
+    <div class="m-field">
+      <label>Submission Link <span style="color:var(--muted);font-weight:400;">(optional)</span></label>
+      <input type="url" id="fLink" placeholder="https://forms.google.com/… or submission portal"/>
+    </div>
+    <div class="m-field">
+      <label>Submission Email <span style="color:var(--muted);font-weight:400;">(optional)</span></label>
+      <input type="email" id="fEmail" placeholder="lecturer@university.edu.gh"/>
+    </div>
+    <div class="m-field">
+      <label>Posted By</label>
+      <input type="text" id="fPostedBy" placeholder="e.g. Dr. Mensah"/>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-post" id="postBtn" onclick="postAssignment()">?? Post Assignment</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <button class="nsb-mob-btn" onclick="nsbToggle()">☰</button>
+  <div class="tb-logo">Destacado<span> 500L</span></div>
+</div>
+
+<div class="page">
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-eyebrow">500 Level · First Semester</div>
+    <h1><em>Assignments</em></h1>
+    <div class="hero-sub">All active and past assignments from your lecturers — with live countdown timers to each deadline.</div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-val" id="statTotal" style="color:var(--clp);">0</div>
+      <div class="stat-label">Total Posted</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="statActive" style="color:var(--warning);">0</div>
+      <div class="stat-label">Active</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="statUrgent" style="color:var(--urgent);">0</div>
+      <div class="stat-label">Due Soon (&lt;48h)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="statExpired" style="color:var(--muted2);">0</div>
+      <div class="stat-label">Expired</div>
+    </div>
+  </div>
+
+  <!-- FILTER BAR -->
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+    <button class="filter-btn" onclick="setFilter('active',this)">Active</button>
+    <button class="filter-btn" onclick="setFilter('urgent',this)">?? Due Soon</button>
+    <button class="filter-btn" onclick="setFilter('expired',this)">Expired</button>
+    <div class="filter-spacer"></div>
+    <select class="sort-select" id="sortSelect" onchange="renderAssignments()">
+      <option value="deadline">Sort: Deadline</option>
+      <option value="newest">Sort: Newest</option>
+      <option value="course">Sort: Course</option>
+    </select>
+    <button class="new-asgn-btn" id="newAsgnBtn" onclick="openModal()">+ Post Assignment</button>
+  </div>
+
+  <!-- ASSIGNMENTS LIST -->
+  <div class="assignments-list" id="assignmentsList"></div>
+</div>
+
+<script>
+// ══════════════════════════════
+//  COURSE COLOURS
+// ══════════════════════════════
+const COURSE_COLORS = {
+  'PCY 513':'#e8834a','PCT 511':'#4ae8a0','PCT 512':'#2ed88a',
+  'CLP 515':'#e84a7a','CLP 511':'#f06090','CLP 513':'#d43a6a',
+  'PCL 511':'#a06de8','PCL 512':'#8855d4',
+  'SAP 511':'#e8d44a','PHM 511':'#4ab8e8','PCH 511':'#f0c060',
+};
+
+// ══════════════════════════════
+//  STATE
+// ══════════════════════════════
+let isAdmin = true;
+let assignments = [];
+let currentFilter = 'all';
+let editingId = null;
+let fileQueue = [];
+let bothFileQueue = [];
+let contentType = 'text';
+let imageDataURL = null;
+
+// ══════════════════════════════
+//  LOAD / SAVE
+// ══════════════════════════════
+function load(){
+  try{
+    const s = localStorage.getItem('edunest_assignments_v1');
+    if(s) assignments = JSON.parse(s);
+  }catch(e){}
+}
+function save(){
+  localStorage.setItem('edunest_assignments_v1', JSON.stringify(assignments));
+}
+
+// ══════════════════════════════
+//  INIT
+// ══════════════════════════════
+load();
+
+// Seed demo data if empty
+if(!assignments.length){
+  const now = new Date();
+  const d1 = new Date(now.getTime() + 18*60*60*1000); // 18 hours
+  const d2 = new Date(now.getTime() + 60*60*60*1000); // 60 hours
+  const d3 = new Date(now.getTime() + 120*60*60*1000); // 5 days
+  const d4 = new Date(now.getTime() - 24*60*60*1000);  // expired yesterday
+
+  assignments = [
+    {
+      id:'1', course:'PCL 511', type:'Individual Assignment',
+      title:'Drug Receptor Interaction — Mechanism Analysis',
+      desc:'Analyse the mechanism of action of at least THREE drug classes we have covered this semester. Include receptor types, signal transduction pathways, and clinical relevance. Minimum 1500 words. Use APA referencing.',
+      contentType:'text', files:[], imageURL:null,
+      deadline: d1.toISOString(),
+      link:'https://forms.google.com/', email:'pcl511@pharmacy.edu.gh',
+      postedBy:'Prof. Adjei', postedAt: new Date(now.getTime()-2*60*60*1000).toISOString()
+    },
+    {
+      id:'2', course:'CLP 513', type:'Case Study',
+      title:'Clinical Case Review — Antibiotic Stewardship',
+      desc:'Review the attached patient case file and provide a comprehensive pharmaceutical care plan. Address drug interactions, dosing adjustments for renal function, and patient counselling points.',
+      contentType:'text', files:[], imageURL:null,
+      deadline: d2.toISOString(),
+      link:'', email:'clp513@pharmacy.edu.gh',
+      postedBy:'Dr. Owusu', postedAt: new Date(now.getTime()-5*60*60*1000).toISOString()
+    },
+    {
+      id:'3', course:'PCT 512', type:'Lab Report',
+      title:'Emulsion Formulation Lab — Full Report',
+      desc:'Write a complete lab report for the emulsion formulation practical conducted on Week 8. Include aims, materials, procedure, results with calculations, discussion and conclusion. Attach your raw data sheet.',
+      contentType:'text', files:[], imageURL:null,
+      deadline: d3.toISOString(),
+      link:'', email:'pct512@pharmacy.edu.gh',
+      postedBy:'Dr. Darko', postedAt: new Date(now.getTime()-12*60*60*1000).toISOString()
+    },
+    {
+      id:'4', course:'SAP 511', type:'Research Paper',
+      title:'Health Insurance and Pharmacy Practice in Ghana',
+      desc:'Write a 2000-word research paper examining the relationship between NHIS and community pharmacy practice in Ghana. Discuss challenges, opportunities and policy recommendations.',
+      contentType:'text', files:[], imageURL:null,
+      deadline: d4.toISOString(),
+      link:'', email:'sap511@pharmacy.edu.gh',
+      postedBy:'Mr. Boateng', postedAt: new Date(now.getTime()-80*60*60*1000).toISOString()
+    },
+  ];
+  save();
+}
+
+renderAssignments();
+updateStats();
+startCountdowns();
+
+// ══════════════════════════════
+//  URGENCY
+// ══════════════════════════════
+function getUrgency(deadline){
+  const ms = new Date(deadline) - new Date();
+  if(ms <= 0) return 'expired';
+  if(ms <= 48*60*60*1000) return 'urgent';
+  if(ms <= 7*24*60*60*1000) return 'warning';
+  return 'safe';
+}
+function getStatusLabel(urgency){
+  if(urgency==='expired') return {cls:'status-expired', text:'⏰ Expired'};
+  if(urgency==='urgent')  return {cls:'status-urgent',  text:'?? Due Soon'};
+  if(urgency==='warning') return {cls:'status-warning', text:'⚠️ This Week'};
+  return {cls:'status-live', text:'?? Live'};
+}
+
+// ══════════════════════════════
+//  RENDER
+// ══════════════════════════════
+function renderAssignments(){
+  const sort = document.getElementById('sortSelect').value;
+  let list = [...assignments];
+
+  // Filter
+  if(currentFilter==='active') list = list.filter(a=>getUrgency(a.deadline)!=='expired');
+  if(currentFilter==='urgent') list = list.filter(a=>getUrgency(a.deadline)==='urgent');
+  if(currentFilter==='expired') list = list.filter(a=>getUrgency(a.deadline)==='expired');
+
+  // Sort
+  if(sort==='deadline') list.sort((a,b)=>new Date(a.deadline)-new Date(b.deadline));
+  if(sort==='newest')   list.sort((a,b)=>new Date(b.postedAt)-new Date(a.postedAt));
+  if(sort==='course')   list.sort((a,b)=>a.course.localeCompare(b.course));
+
+  const container = document.getElementById('assignmentsList');
+  if(!list.length){
+    container.innerHTML = `<div class="empty-state">
+      <div class="e-icon">??</div>
+      <h3>No assignments here</h3>
+      <p>${isAdmin?'Click "+ Post Assignment" above to add one.':'Check back later — your lecturers haven\'t posted anything yet.'}</p>
+    </div>`;
+    return;
+  }
+
+  container.innerHTML = list.map((a,i)=>{
+    const urgency = getUrgency(a.deadline);
+    const status = getStatusLabel(urgency);
+    const color = COURSE_COLORS[a.course]||'#e84a7a';
+    const deadlineStr = new Date(a.deadline).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    const postedStr = new Date(a.postedAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+
+    // Attachments
+    let attachHTML = '';
+    if(a.files && a.files.length){
+      attachHTML += a.files.map(f=>`<div class="attach-chip">?? ${f}</div>`).join('');
+    }
+    if(a.imageURL){
+      attachHTML += `<div class="attach-chip" onclick="viewImage('${a.id}')">?? View Image</div>`;
+    }
+
+    // Links
+    let linksHTML = '';
+    if(urgency!=='expired'){
+      if(a.link) linksHTML += `<a class="link-btn submit" href="${a.link}" target="_blank">?? Submit Here</a>`;
+      if(a.email) linksHTML += `<a class="link-btn email" href="mailto:${a.email}">✉️ Email Submission</a>`;
+    } else {
+      linksHTML = `<span class="link-btn expired-btn">⏰ Deadline Passed</span>`;
+    }
+
+    return `
+    <div class="asgn-card ${urgency}" style="animation-delay:${i*0.07}s;" id="card_${a.id}">
+      <div class="asgn-inner">
+        <div class="asgn-top">
+          <div>
+            <div class="asgn-course-badge" style="color:${color};border-color:${color}44;background:${color}0f;">${a.course}</div>
+            <div class="asgn-title">${a.title}</div>
+            <div style="font-size:.72rem;color:var(--muted);margin-bottom:4px;">${a.type} · Posted ${postedStr} by ${a.postedBy||'Admin'}</div>
+          </div>
+          <div class="asgn-meta-right">
+            <span class="status-badge ${status.cls}">${status.text}</span>
+          </div>
+        </div>
+
+        <div class="asgn-desc">${a.desc}</div>
+
+        ${attachHTML ? `<div class="asgn-attachments">${attachHTML}</div>` : ''}
+
+        ${a.imageURL ? `<img src="${a.imageURL}" style="max-width:100%;border-radius:12px;margin-bottom:14px;border:1px solid var(--border);" alt="Assignment image"/>` : ''}
+
+        <div class="asgn-footer">
+          <div class="countdown-wrap">
+            <div class="countdown-label">${urgency==='expired'?'Ended':'Ends in'}</div>
+            <div class="countdown-display" id="cd_${a.id}">
+              ${urgency==='expired'
+                ? `<span style="color:var(--muted);font-size:.82rem;">Deadline passed</span>`
+                : buildCountdownHTML(new Date(a.deadline)-new Date(), a.id)
+              }
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:3px;">
+            <div class="deadline-text">?? <strong>${deadlineStr}</strong></div>
+            ${a.email?`<div class="deadline-text">✉️ ${a.email}</div>`:''}
+          </div>
+          <div class="asgn-links">${linksHTML}</div>
+        </div>
+      </div>
+      <div class="admin-actions ${isAdmin?'visible':''}" id="admin_${a.id}">
+        <button class="admin-edit-btn" onclick="editAssignment('${a.id}')">✏️ Edit</button>
+        <button class="admin-del-btn" onclick="deleteAssignment('${a.id}')">?? Delete</button>
+        <span class="admin-badge">Admin only</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function buildCountdownHTML(ms, id){
+  if(ms<=0) return `<span style="color:var(--muted);">Passed</span>`;
+  const d = Math.floor(ms/86400000);
+  const h = Math.floor((ms%86400000)/3600000);
+  const m = Math.floor((ms%3600000)/60000);
+  const s = Math.floor((ms%60000)/1000);
+  const color = ms<48*3600000 ? 'var(--urgent)' : ms<7*86400000 ? 'var(--warning)' : 'var(--safe)';
+  return `
+    <div class="cd-unit" style="border-color:${color}33;">
+      <div class="cd-val" style="color:${color};">${String(d).padStart(2,'0')}</div>
+      <div class="cd-lbl">Days</div>
+    </div>
+    <div class="cd-sep">:</div>
+    <div class="cd-unit" style="border-color:${color}33;">
+      <div class="cd-val" style="color:${color};">${String(h).padStart(2,'0')}</div>
+      <div class="cd-lbl">Hrs</div>
+    </div>
+    <div class="cd-sep">:</div>
+    <div class="cd-unit" style="border-color:${color}33;">
+      <div class="cd-val" style="color:${color};">${String(m).padStart(2,'0')}</div>
+      <div class="cd-lbl">Min</div>
+    </div>
+    <div class="cd-sep">:</div>
+    <div class="cd-unit" style="border-color:${color}33;">
+      <div class="cd-val" style="color:${color};" id="cds_${id}">${String(s).padStart(2,'0')}</div>
+      <div class="cd-lbl">Sec</div>
+    </div>`;
+}
+
+// ══════════════════════════════
+//  LIVE COUNTDOWNS
+// ══════════════════════════════
+function startCountdowns(){
+  setInterval(()=>{
+    assignments.forEach(a=>{
+      const el = document.getElementById(`cd_${a.id}`);
+      if(!el) return;
+      const ms = new Date(a.deadline) - new Date();
+      if(ms<=0){
+        el.innerHTML = `<span style="color:var(--muted);font-size:.82rem;">Deadline passed</span>`;
+        return;
+      }
+      el.innerHTML = buildCountdownHTML(ms, a.id);
+    });
+    updateStats();
+  }, 1000);
+}
+
+// ══════════════════════════════
+//  STATS
+// ══════════════════════════════
+function updateStats(){
+  const total = assignments.length;
+  const active = assignments.filter(a=>getUrgency(a.deadline)!=='expired').length;
+  const urgent = assignments.filter(a=>getUrgency(a.deadline)==='urgent').length;
+  const expired = assignments.filter(a=>getUrgency(a.deadline)==='expired').length;
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statActive').textContent = active;
+  document.getElementById('statUrgent').textContent = urgent;
+  document.getElementById('statExpired').textContent = expired;
+}
+
+// ══════════════════════════════
+//  FILTER
+// ══════════════════════════════
+function setFilter(f, btn){
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderAssignments();
+}
+
+// ══════════════════════════════
+//  ADMIN
+// ══════════════════════════════
+function toggleAdmin(){
+  isAdmin = !isAdmin;
+  document.getElementById('adminToggle').classList.toggle('on', isAdmin);
+  document.getElementById('adminLabel').textContent = isAdmin?'Admin':'Student';
+  document.getElementById('adminLabel').style.color = isAdmin?'var(--clp)':'var(--muted2)';
+  document.getElementById('newAsgnBtn').classList.toggle('hidden', !isAdmin);
+  document.querySelectorAll('.admin-actions').forEach(el=>{
+    el.classList.toggle('visible', isAdmin);
+  });
+  showToast(isAdmin?'?? Admin mode — you can post and edit assignments':'?? Student view — read only');
+}
+
+// ══════════════════════════════
+//  MODAL
+// ══════════════════════════════
+function openModal(){
+  editingId = null;
+  document.getElementById('modalTitle').textContent = 'Post New Assignment';
+  document.getElementById('postBtn').textContent = '?? Post Assignment';
+  document.getElementById('fCourse').value = 'PCY 513';
+  document.getElementById('fType').value = 'Individual Assignment';
+  document.getElementById('fTitle').value = '';
+  document.getElementById('fDesc').value = '';
+  document.getElementById('fDescBoth').value = '';
+  document.getElementById('fDate').value = '';
+  document.getElementById('fTime').value = '23:59';
+  document.getElementById('fLink').value = '';
+  document.getElementById('fEmail').value = '';
+  document.getElementById('fPostedBy').value = '';
+  fileQueue=[]; bothFileQueue=[]; imageDataURL=null;
+  renderFileQueue(); renderBothQueue();
+  document.getElementById('imgPreview').style.display='none';
+  setContentType('text', document.querySelector('.ct-tab'));
+  // Reset min date to today
+  document.getElementById('fDate').min = new Date().toISOString().split('T')[0];
+  document.getElementById('asgnModal').classList.add('open');
+}
+function closeModal(){
+  document.getElementById('asgnModal').classList.remove('open');
+}
+document.getElementById('asgnModal').addEventListener('click',function(e){
+  if(e.target===this) closeModal();
+});
+
+function editAssignment(id){
+  const a = assignments.find(x=>x.id===id);
+  if(!a) return;
+  editingId = id;
+  document.getElementById('modalTitle').textContent = 'Edit Assignment';
+  document.getElementById('postBtn').textContent = '?? Save Changes';
+  document.getElementById('fCourse').value = a.course;
+  document.getElementById('fType').value = a.type;
+  document.getElementById('fTitle').value = a.title;
+  document.getElementById('fDesc').value = a.desc;
+  const dl = new Date(a.deadline);
+  document.getElementById('fDate').value = dl.toISOString().split('T')[0];
+  document.getElementById('fTime').value = dl.toTimeString().slice(0,5);
+  document.getElementById('fLink').value = a.link||'';
+  document.getElementById('fEmail').value = a.email||'';
+  document.getElementById('fPostedBy').value = a.postedBy||'';
+  document.getElementById('asgnModal').classList.add('open');
+}
+
+function postAssignment(){
+  const title = document.getElementById('fTitle').value.trim();
+  const course = document.getElementById('fCourse').value;
+  const type  = document.getElementById('fType').value;
+  const date  = document.getElementById('fDate').value;
+  const time  = document.getElementById('fTime').value;
+  const link  = document.getElementById('fLink').value.trim();
+  const email = document.getElementById('fEmail').value.trim();
+  const postedBy = document.getElementById('fPostedBy').value.trim();
+
+  let desc = '';
+  if(contentType==='text') desc = document.getElementById('fDesc').value.trim();
+  else if(contentType==='both') desc = document.getElementById('fDescBoth').value.trim();
+  else if(contentType==='file'||contentType==='image') desc = '';
+
+  if(!title){showToast('⚠️ Please enter an assignment title.');return;}
+  if(!date){showToast('⚠️ Please set a deadline date.');return;}
+  if(contentType==='text' && !desc){showToast('⚠️ Please enter the assignment description.');return;}
+
+  const deadline = new Date(`${date}T${time}`).toISOString();
+
+  if(editingId){
+    const idx = assignments.findIndex(a=>a.id===editingId);
+    if(idx!==-1){
+      assignments[idx] = {...assignments[idx], course, type, title, desc, deadline, link, email, postedBy};
+    }
+    showToast('✅ Assignment updated!');
+  } else {
+    assignments.unshift({
+      id: Date.now().toString(),
+      course, type, title, desc,
+      contentType,
+      files: fileQueue.map(f=>f.name),
+      imageURL: imageDataURL,
+      deadline, link, email, postedBy,
+      postedAt: new Date().toISOString()
+    });
+    showToast('✅ Assignment posted! Students can now see it.');
+  }
+
+  save();
+  renderAssignments();
+  updateStats();
+  closeModal();
+}
+
+function deleteAssignment(id){
+  if(!confirm('Delete this assignment? This cannot be undone.')) return;
+  assignments = assignments.filter(a=>a.id!==id);
+  save();
+  renderAssignments();
+  updateStats();
+  showToast('??️ Assignment deleted.');
+}
+
+// ══════════════════════════════
+//  CONTENT TYPE
+// ══════════════════════════════
+function setContentType(type, btn){
+  contentType = type;
+  document.querySelectorAll('.ct-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('textContent').style.display = (type==='text')?'block':'none';
+  document.getElementById('fileContent').style.display = (type==='file')?'block':'none';
+  document.getElementById('imageContent').style.display = (type==='image')?'block':'none';
+  document.getElementById('bothContent').style.display = (type==='both')?'block':'none';
+}
+
+// ══════════════════════════════
+//  FILE HANDLING
+// ══════════════════════════════
+function dzOver(e){e.preventDefault();document.getElementById('dropZone').classList.add('drag');}
+function dzLeave(){document.getElementById('dropZone').classList.remove('drag');}
+function dzDrop(e){e.preventDefault();document.getElementById('dropZone').classList.remove('drag');handleFiles(e.dataTransfer.files);}
+function handleFiles(files){
+  Array.from(files).forEach(f=>fileQueue.push(f));
+  renderFileQueue();
+}
+function renderFileQueue(){
+  const q = document.getElementById('fileQueue');
+  q.innerHTML = fileQueue.map((f,i)=>`
+    <div class="fq-item">
+      <span>??</span>
+      <span>${f.name}</span>
+      <span style="color:var(--muted);font-size:.7rem;">${(f.size/1024).toFixed(0)}KB</span>
+      <span class="fq-remove" onclick="fileQueue.splice(${i},1);renderFileQueue();">✕</span>
+    </div>`).join('');
+}
+function handleBothFiles(files){
+  Array.from(files).forEach(f=>bothFileQueue.push(f));
+  renderBothQueue();
+}
+function renderBothQueue(){
+  const q = document.getElementById('bothFileQueue');
+  if(!q) return;
+  q.innerHTML = bothFileQueue.map((f,i)=>`
+    <div class="fq-item">
+      <span>??</span><span>${f.name}</span>
+      <span class="fq-remove" onclick="bothFileQueue.splice(${i},1);renderBothQueue();">✕</span>
+    </div>`).join('');
+}
+function handleImage(input){
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e=>{
+    imageDataURL = e.target.result;
+    const prev = document.getElementById('imgPreview');
+    prev.src = imageDataURL;
+    prev.style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+function viewImage(id){
+  const a = assignments.find(x=>x.id===id);
+  if(!a?.imageURL) return;
+  window.open(a.imageURL,'_blank');
+}
+
+// ══════════════════════════════
+//  TOAST
+// ══════════════════════════════
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 3800);
+}
+</script>
+<script id="nav-sidebar-js">
+(function(){
+  try{
+    const u=JSON.parse(localStorage.getItem('eq_auth_user')||'{}');
+    const name=u.name||u.email||'';
+    const initials=name.split(' ').map(n=>n[0]).slice(0,2).join('').toUpperCase()||'?';
+    const el=document.getElementById('nsbAv');
+    const nl=document.getElementById('nsbName');
+    const rl=document.getElementById('nsbRole');
+    if(el)el.textContent=initials;
+    if(nl)nl.textContent=name.split(' ')[0]||name;
+    if(rl){rl.textContent=u.role==='admin'?'⚡ Admin':'🎓 Student';if(u.role==='admin'&&el)el.style.background='linear-gradient(135deg,#f5c842,#e8834a)';}
+  }catch(e){}
+  document.body.classList.add('nsb-push');
+  window.nsbToggle=function(){document.getElementById('navSidebar').classList.toggle('mob-open');document.getElementById('nsbBack').classList.toggle('show');};
+  window.nsbClose=function(){document.getElementById('navSidebar').classList.remove('mob-open');document.getElementById('nsbBack').classList.remove('show');};
+})();
+</script>
+</body>
+</html>

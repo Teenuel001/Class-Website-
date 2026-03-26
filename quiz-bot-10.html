@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Destacado 500L — Quiz Bot</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800;900&family=Instrument+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#07090f;--surface:#0d1018;--card:#131720;--card2:#181e2c;
+  --border:#1c2235;--border2:#252e45;--text:#dde2f0;--muted:#4e5a78;--muted2:#7a8aaa;
+  --violet:#a78bfa;--teal:#2dd4bf;--amber:#fbbf24;--green:#4ade80;--red:#f87171;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Instrument Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:.02;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+.bg-glow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.bg-glow::before{content:'';position:absolute;top:-200px;left:-100px;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(167,139,250,.07),transparent 70%);}
+.bg-glow::after{content:'';position:absolute;bottom:-200px;right:-100px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(45,212,191,.05),transparent 70%);}
+
+.topbar{height:64px;background:rgba(7,9,15,.97);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 40px;gap:16px;position:sticky;top:0;z-index:50;}
+.tb-logo{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:900;color:var(--violet);}
+.tb-logo span{color:var(--text);}
+.tb-div{width:1px;height:20px;background:var(--border2);}
+.tb-title{font-size:.83rem;color:var(--muted2);}
+.tb-space{flex:1;}
+.tb-score-wrap{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:7px 14px;}
+.tb-score-label{font-size:.72rem;color:var(--muted);}
+.tb-score-val{font-family:'Syne',sans-serif;font-size:.9rem;font-weight:800;color:var(--amber);}
+
+.screen{display:none;}
+.screen.active{display:block;animation:pgIn .3s cubic-bezier(.16,1,.3,1);}
+@keyframes pgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.wrap{max-width:780px;margin:0 auto;padding:40px 32px 80px;position:relative;z-index:1;}
+
+/* SETUP */
+.setup-hero{text-align:center;margin-bottom:44px;}
+.setup-eyebrow{font-size:.68rem;text-transform:uppercase;letter-spacing:.2em;color:var(--violet);font-weight:700;margin-bottom:12px;display:flex;align-items:center;justify-content:center;gap:8px;}
+.setup-eyebrow::before,.setup-eyebrow::after{content:'';display:inline-block;width:24px;height:2px;background:var(--violet);}
+.setup-h1{font-family:'Syne',sans-serif;font-size:3rem;font-weight:900;line-height:1;letter-spacing:-1.5px;margin-bottom:14px;}
+.setup-h1 em{font-style:normal;color:var(--violet);}
+.setup-sub{font-size:.9rem;color:var(--muted2);line-height:1.7;}
+
+.stats-strip{display:flex;background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:32px;}
+.ss-item{flex:1;padding:16px 20px;text-align:center;border-right:1px solid var(--border);}
+.ss-item:last-child{border-right:none;}
+.ss-val{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;margin-bottom:2px;}
+.ss-lbl{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);}
+
+.course-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px;}
+.course-btn{background:var(--card);border:2px solid var(--border);border-radius:16px;padding:16px 14px;cursor:pointer;transition:all .2s;text-align:center;font-family:'Instrument Sans',sans-serif;}
+.course-btn:hover{transform:translateY(-2px);}
+.course-btn.selected{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.4);}
+.cb-icon{font-size:1.6rem;margin-bottom:8px;}
+.cb-code{font-family:'Syne',sans-serif;font-size:.85rem;font-weight:800;margin-bottom:3px;}
+.cb-name{font-size:.68rem;color:var(--muted2);line-height:1.4;}
+
+.options-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:28px;}
+.opt-group{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;}
+.opt-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:700;margin-bottom:10px;}
+.opt-chips{display:flex;gap:6px;flex-wrap:wrap;}
+.opt-chip{padding:6px 12px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted2);cursor:pointer;font-size:.75rem;font-weight:600;font-family:'Instrument Sans',sans-serif;transition:all .2s;}
+.opt-chip.sel{background:var(--violet);border-color:var(--violet);color:#0a0c14;}
+.opt-chip:hover:not(.sel){border-color:var(--border2);color:var(--text);}
+
+.start-btn{width:100%;padding:16px;border-radius:18px;border:none;cursor:pointer;font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;background:linear-gradient(135deg,var(--violet),#7c3aed);color:#fff;transition:all .25s;display:flex;align-items:center;justify-content:center;gap:10px;}
+.start-btn:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(167,139,250,.4);}
+.start-btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none;}
+
+/* QUIZ */
+.qp-wrap{margin-bottom:24px;}
+.qp-top{display:flex;justify-content:space-between;margin-bottom:8px;}
+.qp-lbl{font-size:.78rem;color:var(--muted2);font-weight:600;}
+.qp-num{font-family:'Syne',sans-serif;font-size:.88rem;font-weight:800;color:var(--violet);}
+.qp-bar{background:var(--border);border-radius:99px;height:6px;overflow:hidden;}
+.qp-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--violet),#7c3aed);transition:width .5s cubic-bezier(.16,1,.3,1);}
+
+.timer-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.timer-box{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:8px 14px;}
+.timer-val{font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;}
+.timer-val.danger{color:var(--red);animation:blink .5s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+.streak-box{font-size:.82rem;color:var(--amber);}
+.streak-box span{font-family:'Syne',sans-serif;font-weight:800;}
+
+.q-card{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:32px;margin-bottom:18px;position:relative;overflow:hidden;}
+.q-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--violet),var(--teal));}
+.q-meta{display:flex;align-items:center;gap:8px;margin-bottom:14px;}
+.q-num-badge{font-size:.7rem;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);font-weight:700;}
+.q-diff{font-size:.68rem;font-weight:700;padding:3px 9px;border-radius:20px;border:1px solid;}
+.diff-easy{color:var(--green);border-color:rgba(74,222,128,.3);background:rgba(74,222,128,.08);}
+.diff-medium{color:var(--amber);border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.08);}
+.diff-hard{color:var(--red);border-color:rgba(248,113,113,.3);background:rgba(248,113,113,.08);}
+.q-tag{font-size:.68rem;font-weight:700;padding:3px 9px;border-radius:20px;border:1px solid;margin-left:auto;}
+.q-text{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;line-height:1.5;}
+
+.opts-list{display:flex;flex-direction:column;gap:10px;margin-bottom:20px;}
+.opt-row{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:16px;border:1.5px solid var(--border);background:var(--surface);cursor:pointer;transition:all .2s;font-size:.9rem;}
+.opt-row:hover:not(.locked){border-color:var(--violet);background:rgba(167,139,250,.05);}
+.opt-row.correct{border-color:var(--green);background:rgba(74,222,128,.08);pointer-events:none;}
+.opt-row.wrong{border-color:var(--red);background:rgba(248,113,113,.08);pointer-events:none;}
+.opt-row.locked:not(.correct):not(.wrong){pointer-events:none;opacity:.55;}
+.opt-letter{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:.8rem;font-weight:800;background:var(--border);color:var(--muted2);flex-shrink:0;transition:all .2s;}
+.opt-row.correct .opt-letter{background:var(--green);color:#0a0c14;}
+.opt-row.wrong .opt-letter{background:var(--red);color:#fff;}
+
+.explanation{background:rgba(167,139,250,.06);border:1px solid rgba(167,139,250,.2);border-radius:14px;padding:16px 18px;margin-bottom:18px;display:none;}
+.explanation.show{display:block;animation:pgIn .3s ease;}
+.exp-lbl{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--violet);font-weight:700;margin-bottom:6px;}
+.exp-txt{font-size:.85rem;color:var(--muted2);line-height:1.7;}
+
+.act-row{display:flex;gap:10px;justify-content:flex-end;}
+.skip-btn{padding:10px 20px;border-radius:12px;border:1px solid var(--border2);background:transparent;color:var(--muted2);cursor:pointer;font-size:.85rem;font-family:'Instrument Sans',sans-serif;transition:all .2s;}
+.skip-btn:hover{color:var(--text);border-color:var(--border2);}
+.next-btn{padding:10px 28px;border-radius:12px;border:none;cursor:pointer;font-size:.85rem;font-weight:700;font-family:'Instrument Sans',sans-serif;background:var(--violet);color:#fff;transition:all .2s;display:none;align-items:center;gap:6px;}
+.next-btn.show{display:flex;}
+.next-btn:hover{filter:brightness(1.1);}
+
+/* RESULTS */
+.res-hero{text-align:center;padding:32px 0 28px;}
+.score-ring{width:130px;height:130px;border-radius:50%;margin:0 auto 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:4px solid var(--violet);background:radial-gradient(circle,rgba(167,139,250,.1),transparent);}
+.score-pct{font-family:'Syne',sans-serif;font-size:2rem;font-weight:900;color:var(--violet);line-height:1;}
+.score-lbl{font-size:.62rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-top:3px;}
+.res-grade{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:900;margin-bottom:6px;}
+.res-msg{font-size:.88rem;color:var(--muted2);line-height:1.6;margin-bottom:24px;}
+.res-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px;}
+.rg-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;text-align:center;}
+.rg-val{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;margin-bottom:4px;}
+.rg-lbl{font-size:.67rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);}
+
+.review-list{display:flex;flex-direction:column;gap:10px;margin-bottom:28px;}
+.rev-item{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px 18px;}
+.rev-item.ok{border-color:rgba(74,222,128,.2);}
+.rev-item.bad{border-color:rgba(248,113,113,.2);}
+.rev-q{font-size:.87rem;font-weight:600;margin-bottom:8px;line-height:1.5;}
+.rev-correct{font-size:.78rem;color:var(--green);margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+.rev-exp{font-size:.76rem;color:var(--muted2);padding-top:8px;border-top:1px solid var(--border);margin-top:6px;line-height:1.6;}
+
+.replay-row{display:flex;gap:12px;flex-wrap:wrap;}
+.btn-replay{flex:1;padding:14px;border-radius:14px;border:none;cursor:pointer;font-family:'Syne',sans-serif;font-size:.9rem;font-weight:800;background:linear-gradient(135deg,var(--violet),#7c3aed);color:#fff;transition:all .25s;}
+.btn-replay:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(167,139,250,.3);}
+.btn-new{flex:1;padding:14px;border-radius:14px;border:1px solid var(--border2);background:transparent;color:var(--muted2);cursor:pointer;font-family:'Syne',sans-serif;font-size:.9rem;font-weight:700;transition:all .2s;}
+.btn-new:hover{border-color:var(--violet);color:var(--violet);}
+
+#toast{position:fixed;bottom:24px;right:24px;background:var(--card2);border:1px solid var(--border2);border-radius:14px;padding:12px 18px;display:none;align-items:center;gap:10px;font-size:.82rem;z-index:500;box-shadow:0 12px 40px rgba(0,0,0,.6);}
+#toast.show{display:flex;animation:pgIn .3s;}
+/* ═══ ADMIN PANEL ═══ */
+.setup-tabs{display:flex;gap:4px;margin-bottom:28px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:4px;}
+.setup-tab{flex:1;padding:9px 14px;border-radius:10px;border:none;cursor:pointer;font-size:.8rem;font-weight:600;font-family:'Instrument Sans',sans-serif;background:transparent;color:var(--muted);transition:all .2s;}
+.setup-tab.active{background:var(--card2);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.3);}
+.admin-panel{display:none;}
+.admin-panel.show{display:block;}
+.student-view.hide{display:none;}
+
+.ap-section{margin-bottom:28px;}
+.ap-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.ap-label::after{content:'';flex:1;height:1px;background:var(--border);}
+.ap-course-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:18px;}
+.ap-course-btn{padding:10px 14px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--muted2);cursor:pointer;font-size:.77rem;font-weight:600;font-family:'Instrument Sans',sans-serif;transition:all .2s;text-align:left;}
+.ap-course-btn:hover{border-color:var(--border2);color:var(--text);}
+.ap-course-btn.sel{color:var(--text);}
+
+.topic-row{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:8px;cursor:pointer;transition:all .2s;}
+.topic-row:hover{border-color:var(--border2);}
+.topic-row.has-docs{border-color:rgba(45,212,191,.25);}
+.topic-row-info{flex:1;}
+.topic-row-name{font-size:.82rem;font-weight:500;}
+.topic-row-meta{font-size:.7rem;color:var(--muted);margin-top:2px;}
+.topic-row-badge{font-size:.65rem;padding:2px 8px;border-radius:20px;background:rgba(45,212,191,.1);color:var(--teal);border:1px solid rgba(45,212,191,.25);white-space:nowrap;}
+.topic-row-badge.empty{background:rgba(78,90,120,.1);color:var(--muted);border-color:var(--border);}
+
+.t-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(12px);z-index:400;display:none;align-items:center;justify-content:center;padding:20px;}
+.t-modal-bg.open{display:flex;animation:fi .25s;}
+.t-modal{background:var(--card2);border:1px solid var(--border2);border-radius:24px;width:100%;max-width:560px;position:relative;animation:pu .3s cubic-bezier(.16,1,.3,1);max-height:88vh;overflow-y:auto;}
+.t-modal-hdr{padding:24px 28px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--card2);z-index:1;border-bottom:1px solid var(--border);}
+.t-modal-title{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;}
+.t-modal-close{width:30px;height:30px;border-radius:8px;background:var(--surface);border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.85rem;transition:all .2s;}
+.t-modal-close:hover{color:var(--text);}
+.t-modal-body{padding:20px 28px 28px;}
+.tm-course-tag{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;font-size:.7rem;font-weight:700;border:1px solid;margin-bottom:14px;}
+.tm-topic-name{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;margin-bottom:16px;}
+.doc-list{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;}
+.doc-item{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:11px;}
+.doc-icon{width:32px;height:32px;border-radius:9px;background:rgba(45,212,191,.1);display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0;}
+.doc-info{flex:1;min-width:0;}
+.doc-name{font-size:.82rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.doc-meta{font-size:.7rem;color:var(--muted);margin-top:2px;}
+.doc-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:.9rem;padding:4px;transition:color .2s;flex-shrink:0;}
+.doc-del:hover{color:var(--red);}
+.tf-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:7px;display:block;}
+.tf-area{width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:12px 16px;color:var(--text);font-size:.83rem;outline:none;font-family:'Instrument Sans',sans-serif;resize:vertical;min-height:120px;line-height:1.7;transition:border .2s;}
+.tf-area:focus{border-color:var(--violet);}
+.gen-btn{width:100%;padding:13px;border-radius:13px;border:none;cursor:pointer;font-size:.88rem;font-weight:700;font-family:'Instrument Sans',sans-serif;background:linear-gradient(135deg,var(--violet),#7c3aed);color:#fff;transition:all .25s;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:8px;}
+.gen-btn:hover{filter:brightness(1.1);transform:translateY(-1px);}
+.gen-btn:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+.gen-spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:none;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.gen-result{margin-top:16px;padding:14px;background:rgba(45,212,191,.06);border:1px solid rgba(45,212,191,.2);border-radius:12px;font-size:.8rem;color:var(--teal);line-height:1.6;}
+
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+@media(max-width:768px){.wrap{padding:24px 16px 60px;}.setup-h1{font-size:2.2rem;}.course-grid{grid-template-columns:repeat(2,1fr);}.options-row{grid-template-columns:1fr;}.res-grid{grid-template-columns:repeat(2,1fr);}.topbar{padding:0 16px;}}
+</style>
+<style id="nav-sidebar-css">
+:root{--nsb-w:64px;--nsb-exp:220px;}
+.nsb{position:fixed;top:0;left:0;height:100vh;width:var(--nsb-w);background:#0a0c14;border-right:1px solid #1c2235;display:flex;flex-direction:column;z-index:200;transition:width .3s cubic-bezier(.16,1,.3,1);overflow:hidden;}
+.nsb:hover{width:var(--nsb-exp);}
+.nsb:hover .nsb-lbl,.nsb:hover .nsb-logo-txt,.nsb:hover .nsb-foot-txt{opacity:1;transform:translateX(0);}
+.nsb-logo{height:64px;display:flex;align-items:center;padding:0 16px;gap:10px;border-bottom:1px solid #1c2235;flex-shrink:0;text-decoration:none;}
+.nsb-logo-ico{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#c084fc,#e84a7a);display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0;}
+.nsb-logo-txt{font-family:'Syne',sans-serif;font-size:.88rem;font-weight:900;color:#c084fc;white-space:nowrap;opacity:0;transition:opacity .2s .05s;line-height:1.2;}
+.nsb-logo-txt span{color:#dde2f0;}
+.nsb-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:8px 0;}
+.nsb-item{display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;border-radius:0 12px 12px 0;margin-right:8px;transition:background .15s;position:relative;text-decoration:none;white-space:nowrap;}
+.nsb-item:hover{background:#131720;}
+.nsb-item.active{background:#181e2c;}
+.nsb-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:0 3px 3px 0;background:var(--ni-color,#c084fc);}
+.nsb-ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0;background:#131720;}
+.nsb-item:hover .nsb-ico,.nsb-item.active .nsb-ico{background:#1c2235;}
+.nsb-lbl{font-family:'Instrument Sans',sans-serif;font-size:.79rem;font-weight:500;color:#7a8aaa;opacity:0;transition:opacity .15s,transform .2s;transform:translateX(-6px);}
+.nsb-item.active .nsb-lbl{color:#dde2f0;font-weight:600;}
+.nsb-div{height:1px;background:#1c2235;margin:5px 8px;flex-shrink:0;}
+.nsb-foot{padding:12px 14px;border-top:1px solid #1c2235;display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.nsb-foot-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#c084fc,#4ab8e8);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:.75rem;font-weight:800;color:#0a0c14;flex-shrink:0;}
+.nsb-foot-txt{opacity:0;transition:opacity .15s;white-space:nowrap;line-height:1.3;}
+.nsb-foot-name{font-size:.77rem;font-weight:600;color:#dde2f0;}
+.nsb-foot-role{font-size:.65rem;color:#4e5a78;}
+.nsb-push{margin-left:var(--nsb-w) !important;}
+.nsb-mob-btn{display:none;width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid #1c2235;cursor:pointer;align-items:center;justify-content:center;font-size:1rem;color:#dde2f0;flex-shrink:0;}
+.nsb-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:199;}
+@media(max-width:768px){
+  .nsb{transform:translateX(-100%);width:var(--nsb-exp) !important;transition:transform .3s cubic-bezier(.16,1,.3,1);box-shadow:8px 0 40px rgba(0,0,0,.8);}
+  .nsb.mob-open{transform:translateX(0) !important;}
+  .nsb .nsb-lbl,.nsb .nsb-logo-txt,.nsb .nsb-foot-txt{opacity:1 !important;transform:none !important;}
+  .nsb-push{margin-left:0 !important;}
+  .nsb-mob-btn{display:flex !important;position:relative !important;}
+  .nsb-backdrop.show{display:block;}
+}
+@media(min-width:769px){.nsb-mob-btn{display:none !important;}}
+</style>
+</head>
+<body>
+<div class="nsb-backdrop" id="nsbBack" onclick="nsbClose()"></div>
+<nav class="nsb" id="navSidebar">
+  <a class="nsb-logo" href="index.html"><div class="nsb-logo-ico">💊</div><div class="nsb-logo-txt">Destacado<span> 500L</span></div></a>
+  <div class="nsb-nav">
+    <a class="nsb-item " href="index.html" style="--ni-color:#c084fc;" data-page="index">
+      <div class="nsb-ico">🏠</div><span class="nsb-lbl">Home</span>
+    </a>
+    <div class="nsb-div"></div>
+    <a class="nsb-item " href="course-materials.html" style="--ni-color:#e8834a;" data-page="course-materials">
+      <div class="nsb-ico">📚</div><span class="nsb-lbl">Course Materials</span>
+    </a>
+    <a class="nsb-item " href="timetable.html" style="--ni-color:#4ab8e8;" data-page="timetable">
+      <div class="nsb-ico">📅</div><span class="nsb-lbl">Timetable</span>
+    </a>
+    <a class="nsb-item " href="assignments.html" style="--ni-color:#e84a7a;" data-page="assignments">
+      <div class="nsb-ico">📝</div><span class="nsb-lbl">Assignments</span>
+    </a>
+    <a class="nsb-item " href="progress-tracker.html" style="--ni-color:#c084fc;" data-page="progress-tracker">
+      <div class="nsb-ico">📊</div><span class="nsb-lbl">Progress Tracker</span>
+    </a>
+    <div class="nsb-div"></div>
+    <a class="nsb-item " href="announcements.html" style="--ni-color:#f5c842;" data-page="announcements">
+      <div class="nsb-ico">📢</div><span class="nsb-lbl">Announcements</span>
+    </a>
+    <a class="nsb-item " href="student-profiles.html" style="--ni-color:#4ae8a0;" data-page="student-profiles">
+      <div class="nsb-ico">👥</div><span class="nsb-lbl">Student Profiles</span>
+    </a>
+    <div class="nsb-div"></div>
+    <a class="nsb-item active" href="quiz-bot.html" style="--ni-color:#a78bfa;" data-page="quiz-bot">
+      <div class="nsb-ico">🧠</div><span class="nsb-lbl">Quiz Bot</span>
+    </a>
+    <a class="nsb-item " href="recorded-classes.html" style="--ni-color:#2AABEE;" data-page="recorded-classes">
+      <div class="nsb-ico">🎬</div><span class="nsb-lbl">Recorded Classes</span>
+    </a>
+    <div class="nsb-div"></div>
+    <a class="nsb-item " href="notifications.html" style="--ni-color:#fbbf24;" data-page="notifications">
+      <div class="nsb-ico">🔔</div><span class="nsb-lbl">Notifications</span>
+    </a>
+    <a class="nsb-item " href="gallery.html" style="--ni-color:#f472b6;" data-page="gallery">
+      <div class="nsb-ico">🖼️</div><span class="nsb-lbl">Gallery</span>
+    </a>
+  </div>
+  <div class="nsb-foot">
+    <div class="nsb-foot-av" id="nsbAv">?</div>
+    <div class="nsb-foot-txt"><div class="nsb-foot-name" id="nsbName">—</div><div class="nsb-foot-role" id="nsbRole">Student</div></div>
+  </div>
+</nav>
+<div class="bg-glow"></div>
+<div id="toast"><span id="toastMsg"></span></div>
+
+<div class="topbar">
+  <button class="nsb-mob-btn" onclick="var s=document.getElementById('navSidebar'),b=document.getElementById('nsbBack');s.classList.toggle('mob-open');b&&b.classList.toggle('show');">☰</button>
+  <div class="tb-logo">Destacado<span> 500L</span></div>
+</div>
+
+<!-- ═══ SETUP ═══ -->
+<!-- TOPIC UPLOAD MODAL -->
+<div class="t-modal-bg" id="topicModal">
+  <div class="t-modal">
+    <div class="t-modal-hdr">
+      <div class="t-modal-title">📚 Upload Topic Notes</div>
+      <div class="t-modal-close" onclick="closeTopicModal()">✕</div>
+    </div>
+    <div class="t-modal-body">
+      <div class="tm-course-tag" id="tmCourseTag"></div>
+      <div class="tm-topic-name" id="tmTopicName"></div>
+
+      <!-- Existing docs -->
+      <div id="tmDocList" class="doc-list"></div>
+
+      <!-- Add doc zone -->
+      <div style="margin-bottom:14px;">
+        <label class="tf-label">📄 Paste Lecture Notes / Text for this Topic</label>
+        <textarea class="tf-area" id="tmNotes" placeholder="Paste lecture notes, textbook excerpts or any study material here. Claude will generate MCQ questions based on this content…" rows="6"></textarea>
+      </div>
+      <div style="margin-bottom:14px;">
+        <label class="tf-label">Or Upload a File (PDF, DOCX)</label>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input type="file" id="tmFileInput" accept=".pdf,.doc,.docx,.txt" style="display:none;" onchange="handleTopicFile(this)"/>
+          <button onclick="document.getElementById('tmFileInput').click()" style="padding:8px 16px;border-radius:10px;border:1px dashed var(--border2);background:transparent;color:var(--muted2);cursor:pointer;font-size:.78rem;font-family:'Instrument Sans',sans-serif;transition:all .2s;" onmouseenter="this.style.borderColor='var(--violet)';this.style.color='var(--text)'" onmouseleave="this.style.borderColor='var(--border2)';this.style.color='var(--muted2)'">+ Attach File</button>
+          <span id="tmFileName" style="font-size:.75rem;color:var(--muted);"></span>
+        </div>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <label class="tf-label">Number of Questions to Generate</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="opt-chip sel" data-g="genNum" data-v="5" onclick="pick('genNum',this)">5</button>
+          <button class="opt-chip" data-g="genNum" data-v="10" onclick="pick('genNum',this)">10</button>
+          <button class="opt-chip" data-g="genNum" data-v="15" onclick="pick('genNum',this)">15</button>
+        </div>
+      </div>
+
+      <button class="gen-btn" id="genBtn" onclick="generateQuestions()">
+        <span id="genBtnText">✨ Generate MCQs with AI</span>
+        <div class="gen-spin" id="genSpin"></div>
+      </button>
+      <div class="gen-result" id="genResult" style="display:none;"></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen active" id="screen-setup">
+  <div class="wrap">
+    <div class="setup-hero">
+      <div class="setup-eyebrow">Pharmacy 500 · Quiz Bot</div>
+      <h1 class="setup-h1">Test Your <em>Knowledge</em></h1>
+      <div class="setup-sub">Pick a course, set your options and go. Every question has an explanation so you learn as you go.</div>
+    </div>
+
+    <!-- TABS -->
+    <div class="setup-tabs">
+      <button class="setup-tab active" onclick="switchSetupTab('student',this)">🎓 Take a Quiz</button>
+      <button class="setup-tab" onclick="switchSetupTab('admin',this)">🔐 Admin · Upload Topics</button>
+    </div>
+
+    <!-- STUDENT VIEW -->
+    <div id="studentView">
+    <div class="stats-strip">
+      <div class="ss-item"><div class="ss-val" style="color:var(--violet);" id="st-total">0</div><div class="ss-lbl">Questions Done</div></div>
+      <div class="ss-item"><div class="ss-val" style="color:var(--green);" id="st-correct">0</div><div class="ss-lbl">Correct</div></div>
+      <div class="ss-item"><div class="ss-val" style="color:var(--amber);" id="st-avg">—</div><div class="ss-lbl">Average</div></div>
+      <div class="ss-item"><div class="ss-val" style="color:var(--teal);" id="st-best">—</div><div class="ss-lbl">Best Score</div></div>
+    </div>
+
+    <div style="font-family:'Syne',sans-serif;font-size:.72rem;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin-bottom:14px;">Choose Course</div>
+    <div class="course-grid" id="courseGrid"></div>
+
+    <div class="options-row">
+      <div class="opt-group">
+        <div class="opt-label">Difficulty</div>
+        <div class="opt-chips">
+          <button class="opt-chip sel" data-g="diff" data-v="mixed" onclick="pick('diff',this)">Mixed</button>
+          <button class="opt-chip" data-g="diff" data-v="easy" onclick="pick('diff',this)">Easy</button>
+          <button class="opt-chip" data-g="diff" data-v="medium" onclick="pick('diff',this)">Medium</button>
+          <button class="opt-chip" data-g="diff" data-v="hard" onclick="pick('diff',this)">Hard</button>
+        </div>
+      </div>
+      <div class="opt-group">
+        <div class="opt-label">Questions</div>
+        <div class="opt-chips">
+          <button class="opt-chip" data-g="num" data-v="5" onclick="pick('num',this)">5</button>
+          <button class="opt-chip sel" data-g="num" data-v="10" onclick="pick('num',this)">10</button>
+          <button class="opt-chip" data-g="num" data-v="15" onclick="pick('num',this)">15</button>
+          <button class="opt-chip" data-g="num" data-v="20" onclick="pick('num',this)">20</button>
+        </div>
+      </div>
+      <div class="opt-group">
+        <div class="opt-label">Timer / Question</div>
+        <div class="opt-chips">
+          <button class="opt-chip" data-g="timer" data-v="0" onclick="pick('timer',this)">Off</button>
+          <button class="opt-chip sel" data-g="timer" data-v="30" onclick="pick('timer',this)">30s</button>
+          <button class="opt-chip" data-g="timer" data-v="60" onclick="pick('timer',this)">60s</button>
+          <button class="opt-chip" data-g="timer" data-v="90" onclick="pick('timer',this)">90s</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="start-btn" id="startBtn" onclick="startQuiz()" disabled>🧠 Start Quiz</button>
+  </div><!-- end student-view -->
+
+  <!-- ═══ ADMIN PANEL ═══ -->
+  <div class="admin-panel" id="adminPanel">
+    <div class="ap-section">
+      <div class="ap-label">Select Course</div>
+      <div class="ap-course-grid" id="apCourseGrid"></div>
+    </div>
+    <div class="ap-section" id="apTopicSection" style="display:none;">
+      <div class="ap-label">Topics <span id="apCourseLabel" style="color:var(--violet);font-style:normal;"></span>
+        <span style="font-size:.68rem;color:var(--muted);text-transform:none;letter-spacing:0;margin-left:6px;">Click a topic to add notes or generate MCQs</span>
+      </div>
+      <div id="apTopicList"></div>
+    </div>
+  </div>
+
+  </div><!-- end wrap -->
+</div><!-- end screen-setup -->
+
+<!-- ═══ QUIZ ═══ -->
+<div class="screen" id="screen-quiz">
+  <div class="wrap">
+    <div class="qp-wrap">
+      <div class="qp-top">
+        <span class="qp-lbl" id="qpLbl">Question 1 of 10</span>
+        <span class="qp-num" id="qpNum">1/10</span>
+      </div>
+      <div class="qp-bar"><div class="qp-fill" id="qpFill" style="width:0%"></div></div>
+    </div>
+    <div class="timer-row">
+      <div class="timer-box">⏱ <span class="timer-val" id="timerVal">—</span></div>
+      <div class="streak-box">?? Streak: <span id="streakVal">0</span></div>
+    </div>
+    <div class="q-card">
+      <div class="q-meta">
+        <span class="q-num-badge" id="qNumBadge">Q1</span>
+        <span class="q-diff" id="qDiff"></span>
+        <span class="q-tag" id="qTag"></span>
+      </div>
+      <div class="q-text" id="qText"></div>
+    </div>
+    <div class="opts-list" id="optsList"></div>
+    <div class="explanation" id="expBox">
+      <div class="exp-lbl">?? Explanation</div>
+      <div class="exp-txt" id="expTxt"></div>
+    </div>
+    <div class="act-row">
+      <button class="skip-btn" id="skipBtn" onclick="skipQ()">Skip →</button>
+      <button class="next-btn" id="nextBtn" onclick="nextQ()">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ RESULTS ═══ -->
+<div class="screen" id="screen-results">
+  <div class="wrap">
+    <div class="res-hero">
+      <div class="score-ring"><div class="score-pct" id="resPct">0%</div><div class="score-lbl">Score</div></div>
+      <div class="res-grade" id="resGrade"></div>
+      <div class="res-msg" id="resMsg"></div>
+    </div>
+    <div class="res-grid">
+      <div class="rg-card"><div class="rg-val" style="color:var(--green);" id="rgCorrect">0</div><div class="rg-lbl">Correct</div></div>
+      <div class="rg-card"><div class="rg-val" style="color:var(--red);" id="rgWrong">0</div><div class="rg-lbl">Wrong</div></div>
+      <div class="rg-card"><div class="rg-val" style="color:var(--amber);" id="rgSkipped">0</div><div class="rg-lbl">Skipped</div></div>
+      <div class="rg-card"><div class="rg-val" style="color:var(--teal);" id="rgTime">0s</div><div class="rg-lbl">Avg Time</div></div>
+    </div>
+    <div style="font-family:'Syne',sans-serif;font-size:.72rem;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin-bottom:14px;">Review</div>
+    <div class="review-list" id="reviewList"></div>
+    <div class="replay-row">
+      <button class="btn-replay" onclick="startQuiz()">?? Retry</button>
+      <button class="btn-new" onclick="goSetup()">← New Quiz</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══ QUESTION BANK ═══
+const QB = {
+'PCL 511':[
+  {q:'Which receptor type is coupled to G-proteins and involves second messenger systems?',o:['Ionotropic receptors','Metabotropic receptors','Nuclear receptors','Enzyme-linked receptors'],a:1,d:'medium',e:'Metabotropic receptors (GPCRs) activate second messengers like cAMP and IP3 via G-proteins.'},
+  {q:'Insulin acts on which type of receptor?',o:['GPCR','Ligand-gated ion channel','Receptor tyrosine kinase','Nuclear receptor'],a:2,d:'medium',e:'Insulin binds receptor tyrosine kinase (RTK), causing autophosphorylation and PI3K/Akt signalling.'},
+  {q:'Which hormone inhibits TSH secretion via negative feedback?',o:['TRH','T3 and T4','Calcitonin','PTH'],a:1,d:'easy',e:'T3 and T4 inhibit TSH from the anterior pituitary via negative feedback.'},
+  {q:'Glucagon primarily stimulates which process in the liver?',o:['Glycolysis','Glycogenesis','Glycogenolysis','Lipogenesis'],a:2,d:'easy',e:'Glucagon stimulates glycogenolysis and gluconeogenesis to raise blood glucose.'},
+  {q:'Which oral hypoglycaemic drug works by inhibiting hepatic glucose production?',o:['Glibenclamide','Metformin','Acarbose','Sitagliptin'],a:1,d:'medium',e:'Metformin inhibits hepatic gluconeogenesis and improves insulin sensitivity.'},
+  {q:'Calcitonin is secreted by which cells of the thyroid?',o:['Follicular cells','C cells (parafollicular)','Chief cells','Oxyphil cells'],a:1,d:'hard',e:'C cells secrete calcitonin, which lowers blood calcium by inhibiting osteoclasts.'},
+  {q:'Which androgen is the most potent naturally occurring androgen?',o:['Testosterone','DHEA','Dihydrotestosterone (DHT)','Androstenedione'],a:2,d:'medium',e:'DHT is formed by 5α-reduction of testosterone and has higher affinity for androgen receptors.'},
+  {q:'Mechanism of action of sulfonylureas?',o:['Increase insulin sensitivity','Block KATP channels in beta cells','Inhibit DPP-4','Increase GLP-1'],a:1,d:'medium',e:'Sulfonylureas block KATP channels, causing beta cell depolarisation and insulin release.'},
+  {q:'Vitamin D deficiency in adults causes which condition?',o:['Rickets','Osteomalacia','Osteoporosis','Scurvy'],a:1,d:'easy',e:'Osteomalacia (soft bones) occurs in adults. Rickets is the childhood equivalent.'},
+  {q:'Which drug treats hyperthyroidism by blocking hormone synthesis?',o:['Levothyroxine','Propylthiouracil','Radioactive iodine','Propranolol'],a:1,d:'medium',e:'PTU inhibits thyroid peroxidase, blocking T3 and T4 synthesis.'},
+],
+'PCL 512':[
+  {q:'Primary cell mediating type I (immediate) hypersensitivity?',o:['T lymphocytes','Mast cells','Neutrophils','Macrophages'],a:1,d:'easy',e:'Mast cells bear IgE. Antigen cross-linking triggers degranulation and histamine release.'},
+  {q:'Mechanism of action of NSAIDs?',o:['Block leukotriene synthesis','Inhibit COX enzymes','Antagonise histamine','Inhibit phospholipase A2'],a:1,d:'easy',e:'NSAIDs inhibit COX-1 and COX-2, blocking prostaglandin synthesis.'},
+  {q:'Montelukast is used in asthma because it:',o:['Is a beta-2 agonist','Blocks leukotriene receptors','Inhibits phosphodiesterase','Is a corticosteroid'],a:1,d:'medium',e:'Montelukast is a CysLT1 receptor antagonist, reducing bronchoconstriction.'},
+  {q:'Primary mediator of allergic reactions?',o:['Serotonin','Bradykinin','Histamine','PGE2'],a:2,d:'easy',e:'Histamine from mast cells/basophils is the primary mediator of immediate allergic reactions.'},
+  {q:'Salbutamol mechanism of action?',o:['Blocks muscarinic receptors','Stimulates beta-2 adrenergic receptors','Inhibits COX','Blocks H1 receptors'],a:1,d:'easy',e:'Salbutamol is a selective beta-2 agonist causing bronchodilation — first line for acute asthma.'},
+  {q:'Drug class used in RA to slow disease progression?',o:['NSAIDs','Corticosteroids','DMARDs','Antihistamines'],a:2,d:'medium',e:'DMARDs (e.g. methotrexate) slow joint destruction and modify disease progression.'},
+  {q:'Role of expectorants in cough management?',o:['Suppress cough reflex','Increase mucus production','Reduce mucus viscosity','Bronchodilate airways'],a:2,d:'easy',e:'Expectorants (e.g. guaifenesin) reduce mucus viscosity to aid clearance.'},
+  {q:'Cyclosporine mechanism as immunosuppressant?',o:['Blocks B cell proliferation','Inhibits calcineurin and IL-2','Inhibits TNF-alpha','Blocks TCR'],a:1,d:'hard',e:'Cyclosporine inhibits calcineurin, preventing IL-2 transcription and T cell proliferation.'},
+  {q:'Cromoglicate prevents asthma by:',o:['Bronchodilation','Stabilising mast cell membranes','Blocking histamine','Inhibiting IgE'],a:1,d:'medium',e:'Cromoglicate prevents mast cell degranulation and release of inflammatory mediators.'},
+  {q:'Selective beta-2 agonists are preferred over non-selective because:',o:['They are cheaper','They avoid cardiac side effects from beta-1 stimulation','They last longer','They have no side effects'],a:1,d:'medium',e:'Selective beta-2 agonists minimise cardiac side effects (tachycardia, palpitations) caused by beta-1 stimulation.'},
+],
+'CLP 511':[
+  {q:'TPN is indicated when:',o:['Patient refuses oral intake','GI tract is non-functional for >5 days','Supplemental nutrition needed','Patient is dehydrated'],a:1,d:'medium',e:'TPN is indicated when the GI tract is non-functional (e.g. bowel obstruction, severe malabsorption) for >5 days.'},
+  {q:'First-line opioid for severe cancer pain in palliative care?',o:['Codeine','Tramadol','Morphine','Diclofenac'],a:2,d:'easy',e:'Morphine is the gold standard opioid for severe cancer pain in palliative care.'},
+  {q:'Most common mechanism of drug-drug metabolic interactions?',o:['CYP450 induction/inhibition','Protein binding displacement','GI pH changes','Altered renal clearance'],a:0,d:'medium',e:'CYP450 enzyme interactions are most common. Inhibitors increase levels; inducers decrease them.'},
+  {q:'WHO analgesic ladder Step 1 involves:',o:['Non-opioids','Mild opioids','Strong opioids','Adjuvants only'],a:0,d:'easy',e:'WHO Step 1: Non-opioids (paracetamol, NSAIDs). Step 2: Mild opioids. Step 3: Strong opioids.'},
+  {q:'Electrolyte most critical to prevent refeeding syndrome?',o:['Sodium','Potassium','Phosphate','Calcium'],a:2,d:'hard',e:'Phosphate shifts intracellularly when nutrition restarts, causing hypophosphataemia in refeeding syndrome.'},
+  {q:'Palliative care primarily aims to:',o:['Cure underlying disease','Prolong life at all costs','Relieve suffering and improve quality of life','Accelerate death'],a:2,d:'easy',e:'Palliative care focuses on symptom relief, pain management, and quality of life.'},
+  {q:'Drug interaction between warfarin and aspirin is significant because:',o:['Both cause renal failure','Both inhibit platelet function and coagulation, increasing bleeding risk','Both are hepatotoxic','They reduce each other\'s absorption'],a:1,d:'medium',e:'Aspirin inhibits platelets while warfarin inhibits clotting factors — combined use greatly increases haemorrhage risk.'},
+],
+'CLP 513':[
+  {q:'Type 2 diabetes is characterised by:',o:['Absolute insulin deficiency','Insulin resistance with relative deficiency','Beta cell autoimmune destruction','Excess glucagon only'],a:1,d:'medium',e:'T2DM involves insulin resistance and progressive beta cell dysfunction.'},
+  {q:'Thyrotoxicosis presents with all EXCEPT:',o:['Weight loss','Heat intolerance','Bradycardia','Palpitations'],a:2,d:'easy',e:'Hyperthyroidism causes tachycardia, NOT bradycardia, plus weight loss, heat intolerance and sweating.'},
+  {q:'Kwashiorkor is caused by:',o:['Total calorie deficiency','Protein deficiency with adequate calories','Vitamin C deficiency','Iron deficiency'],a:1,d:'easy',e:'Kwashiorkor results from protein deficiency with adequate calorie intake, causing oedema and skin changes.'},
+  {q:'HbA1c level diagnostic of diabetes?',o:['≥5.7%','≥6.5%','≥7.0%','≥8.0%'],a:1,d:'medium',e:'HbA1c ≥6.5% (48 mmol/mol) on two occasions is diagnostic of diabetes per WHO criteria.'},
+  {q:'Graves disease is caused by:',o:['TSH-secreting adenoma','TSH receptor stimulating antibodies','Iodine excess','Follicular cell carcinoma'],a:1,d:'medium',e:'Graves disease involves TRAb that continuously stimulate the TSH receptor, causing hyperthyroidism.'},
+],
+'CLP 515':[
+  {q:'First-line controller therapy for mild-moderate asthma?',o:['Inhaled corticosteroids (ICS)','SABA as needed','Oral theophylline','LABA'],a:0,d:'medium',e:'ICS are the cornerstone of asthma control. SABAs are for acute relief only.'},
+  {q:'Spirometry pattern in COPD?',o:['Restrictive (FVC reduced, FEV1/FVC normal)','Obstructive (FEV1/FVC <0.70)','Mixed','Normal'],a:1,d:'easy',e:'COPD: FEV1/FVC <0.70 post-bronchodilator confirms obstructive airflow limitation.'},
+  {q:'Most common cause of acute rhinitis?',o:['Bacteria','Rhinovirus','Influenza','Allergy'],a:1,d:'easy',e:'Rhinovirus causes >50% of common colds. Treatment is symptomatic.'},
+  {q:'Primary pathological change in osteoarthritis?',o:['Synovial inflammation','Cartilage degradation','Bone marrow oedema','Muscle wasting'],a:1,d:'medium',e:'OA is primarily cartilage degradation with secondary subchondral bone changes and synovitis.'},
+  {q:'ARDS is characterised by:',o:['Gradual onset over weeks','Bilateral infiltrates with P/F ratio <300','Normal chest X-ray','No hypoxaemia'],a:1,d:'hard',e:'ARDS: acute onset, bilateral infiltrates, P/F ratio <300, not fully explained by cardiac failure.'},
+],
+'PCT 511':[
+  {q:'Bioequivalence studies measure:',o:['Pharmacodynamic effects','PK parameters (AUC and Cmax)','Clinical outcomes','Side effect profiles'],a:1,d:'medium',e:'Bioequivalence: AUC and Cmax of test vs reference must be within 80–125%.'},
+  {q:'HVAC stands for:',o:['High Velocity Air Circulation','Heating, Ventilation and Air Conditioning','High Volume Aerosol Control','Hygiene Validation Aseptic Control'],a:1,d:'easy',e:'HVAC maintains temperature, humidity and particle counts in controlled manufacturing environments.'},
+  {q:'Primary purpose of pharmaceutical quality audit?',o:['Increase production speed','Ensure GMP compliance and identify improvements','Reduce costs','Test bioavailability'],a:1,d:'easy',e:'Quality audits verify GMP compliance and drive continuous improvement.'},
+  {q:'A QMS does NOT include:',o:['SOPs','CAPA system','Marketing strategies','Change control'],a:2,d:'medium',e:'QMS includes SOPs, CAPA, change control and batch records — NOT marketing strategies.'},
+  {q:'Traditional medicine differs from conventional pharmaceuticals because:',o:['Always has RCT evidence','Derived from natural sources with historical use','Cannot have adverse effects','Is always safe'],a:1,d:'easy',e:'Traditional medicines have established historical use but variable quality, safety and efficacy evidence.'},
+],
+'PCT 512':[
+  {q:'Purpose of microencapsulation?',o:['Increase solubility only','Protect, mask taste and control release','Sterilise drugs','Increase molecular weight'],a:1,d:'medium',e:'Microencapsulation protects drugs, masks taste, and achieves controlled/sustained release.'},
+  {q:'Nanotechnology in drug delivery aims to:',o:['Increase molecular weight','Target drugs and improve bioavailability','Replace all dosage forms','Eliminate excipients'],a:1,d:'medium',e:'Nanoparticles improve targeting, solubility, prolonged circulation and bioavailability.'},
+  {q:'Optimal aerosol particle size for lung deposition?',o:['<0.5 microns','1–5 microns','10–20 microns','>20 microns'],a:1,d:'hard',e:'1–5 micron particles deposit optimally in the lung. Smaller are exhaled; larger deposit in airways.'},
+  {q:'Micromeritics is the study of:',o:['Microscopy','Particle size and properties of powders','Microorganism pharmacology','Microwave sterilisation'],a:1,d:'easy',e:'Micromeritics covers particle size, shape, surface area, porosity and density — critical for pharmaceutical powders.'},
+  {q:'Child-resistant packaging is required for:',o:['All products','Hazardous substances harmful to children','Oral solids only','Refrigerated products'],a:1,d:'easy',e:'CRP is required for medicines that could cause serious harm or death in children if accessed.'},
+],
+'PHM 511':[
+  {q:'The central dogma of molecular biology states:',o:['Protein → RNA → DNA','DNA → RNA → Protein','RNA → Protein → DNA','DNA → Protein directly'],a:1,d:'easy',e:'Central dogma: DNA transcribed to mRNA, translated to protein — the fundamental flow of genetic information.'},
+  {q:'Pharmacogenetics studies:',o:['Drug classes','Genetic variation effects on drug response','Environmental effects on distribution','Age effects on PK'],a:1,d:'easy',e:'Pharmacogenetics examines how inherited genetic differences (SNPs, polymorphisms) affect drug metabolism and response.'},
+  {q:'PCR is used to:',o:['Sequence proteins','Amplify specific DNA sequences','Synthesise antibodies','Detect PD interactions'],a:1,d:'easy',e:'PCR amplifies DNA sequences using primers, DNA polymerase and thermal cycling.'},
+  {q:'Phylogeny refers to:',o:['Drug metabolism study','Evolutionary relationships among organisms','Physical properties of molecules','Microorganism growth study'],a:1,d:'medium',e:'Phylogeny is the evolutionary history and relationships among organisms, shown in phylogenetic trees.'},
+  {q:'A CYP2D6 poor metaboliser would have:',o:['Higher drug levels and increased toxicity','Lower drug levels','Faster clearance','No change in response'],a:0,d:'hard',e:'Poor CYP2D6 metabolisers accumulate drugs due to reduced enzyme activity, increasing adverse effect risk.'},
+],
+'PCH 511':[
+  {q:'Lead optimisation involves:',o:['Finding initial active compound','Modifying lead to improve potency and PK','Clinical trial testing','Manufacturing scale-up'],a:1,d:'medium',e:'Lead optimisation uses SAR to improve potency, selectivity and ADMET of the lead compound.'},
+  {q:'A pharmacophore is:',o:['Most toxic part of a molecule','Minimum structural features for biological activity','Part metabolised by CYP450','Ionisable group in a drug'],a:1,d:'medium',e:'Pharmacophore: the essential 3D arrangement of functional groups needed for target interaction.'},
+  {q:'SAR studies help to:',o:['Determine pricing','Understand how structure affects activity','Predict clinical outcomes','Formulate tablets'],a:1,d:'easy',e:'SAR studies show how molecular structure changes affect pharmacological activity, guiding drug design.'},
+],
+'SAP 511':[
+  {q:'Pharmacoeconomics evaluates:',o:['Toxicological profiles','Costs and outcomes of drug therapy','Manufacturing processes','Social behaviour of pharmacists'],a:1,d:'easy',e:'Pharmacoeconomics combines economic and pharmacological principles to evaluate drug therapy costs and consequences.'},
+  {q:'Cost-effectiveness analysis measures:',o:['Total cost only','Cost per unit of clinical outcome','Quality of life only','Patient satisfaction'],a:1,d:'medium',e:'CEA measures cost per health outcome (e.g. cost per life year gained) to compare interventions.'},
+  {q:'NHIS in Ghana is funded through:',o:['Private insurance only','SSNIT contributions, levies and government subvention','International donors only','Out-of-pocket payments'],a:1,d:'easy',e:'NHIS is funded through SSNIT 2.5% levy, VAT levy and government subvention.'},
+  {q:'Herzberg\'s two-factor theory classifies factors as:',o:['Primary and secondary','Hygiene factors and motivators','Extrinsic and intrinsic','Short-term and long-term'],a:1,d:'medium',e:'Hygiene factors prevent dissatisfaction; motivators (achievement, recognition) drive satisfaction and performance.'},
+  {q:'Community pharmacy management does NOT include:',o:['Inventory management','Prescription dispensing','Clinical trial management','Staff management'],a:2,d:'easy',e:'Clinical trials are research-setting activities. Community pharmacy focuses on dispensing, counselling and business operations.'},
+],
+'PCY 513':[
+  {q:'One Health concept recognises interconnection between:',o:['Hospital and community pharmacy','Human, animal and environmental health','Drug discovery and manufacturing','Clinical and social pharmacy'],a:1,d:'easy',e:'One Health recognises human, animal and environmental health as interconnected and interdependent.'},
+  {q:'Zoonotic diseases:',o:['Only affect animals','Transmissible between animals and humans','Only food-borne','Caused by prions'],a:1,d:'easy',e:'Zoonoses are naturally transmissible between vertebrate animals and humans (e.g. rabies, brucellosis).'},
+  {q:'Concern with antibiotics as growth promoters in animals?',o:['Reduces meat quality','Contributes to antimicrobial resistance in humans','Increases production costs','Illegal everywhere'],a:1,d:'medium',e:'Sub-therapeutic antibiotic use selects for resistant bacteria that can transfer to humans.'},
+  {q:'Veterinary formulations differ from human ones mainly in:',o:['Cannot contain same active ingredients','Species PK differences require different doses','Not regulated','Always use different excipients'],a:1,d:'medium',e:'The same drug may need different formulations and doses for different species due to PK differences.'},
+  {q:'Which agrochemicals pose risk to human health?',o:['Fertilisers only','Pesticides, herbicides and fungicides with toxic residues','Irrigation water','Soil amendments'],a:1,d:'medium',e:'Pesticides, herbicides and fungicides leave toxic residues in food and contaminate water sources.'},
+],
+};
+
+const META = {
+  'PCL 511':{icon:'??',color:'#a06de8',name:'Pharmacology I'},
+  'PCL 512':{icon:'??',color:'#8855d4',name:'Pharmacology II'},
+  'CLP 511':{icon:'??',color:'#f06090',name:'Clinical Pharmacy I'},
+  'CLP 513':{icon:'??',color:'#d43a6a',name:'Clinical Pharmacy III'},
+  'CLP 515':{icon:'??',color:'#e84a7a',name:'Clinical Pharmacy V'},
+  'PCT 511':{icon:'??',color:'#4ae8a0',name:'Pharmaceutics I'},
+  'PCT 512':{icon:'⚗️',color:'#2ed88a',name:'Pharmaceutics II'},
+  'PHM 511':{icon:'??',color:'#4ab8e8',name:'Microbiology'},
+  'PCH 511':{icon:'??',color:'#f0c060',name:'Pharm Chemistry'},
+  'SAP 511':{icon:'??',color:'#e8d44a',name:'Social & Admin'},
+  'PCY 513':{icon:'??',color:'#e8834a',name:'Pharmacokinetics'},
+};
+
+// ═══ STATE ═══
+let sCourse=null, sDiff='mixed', sNum=10, sTimer=30;
+let questions=[], qIdx=0, score=0, streak=0, skipped=0;
+let timerId=null, timeLeft=0, qStart=0;
+let answers=[], times=[];
+let life={total:0,correct:0,best:0};
+
+function loadLife(){try{const s=localStorage.getItem('eq_quiz_v2');if(s)life=JSON.parse(s);}catch(e){}}
+function saveLife(){localStorage.setItem('eq_quiz_v2',JSON.stringify(life));}
+
+function updateLifeUI(){
+  document.getElementById('st-total').textContent=life.total;
+  document.getElementById('st-correct').textContent=life.correct;
+  const avg=life.total?Math.round(life.correct/life.total*100):null;
+  document.getElementById('st-avg').textContent=avg!==null?avg+'%':'—';
+  document.getElementById('st-best').textContent=life.best?life.best+'%':'—';
+  document.getElementById('tbScore').textContent=avg!==null?avg+'%':'—';
+}
+
+// ═══ INIT ═══
+loadLife();
+buildCourseGrid();
+updateLifeUI();
+
+function buildCourseGrid(){
+  document.getElementById('courseGrid').innerHTML=Object.entries(META).map(([code,m])=>{
+    const cnt=(QB[code]||[]).length;
+    return `<button class="course-btn" data-code="${code}" style="border-color:${m.color}22;" onclick="selCourse('${code}',this)">
+      <div class="cb-icon">${m.icon}</div>
+      <div class="cb-code" style="color:${m.color};">${code}</div>
+      <div class="cb-name">${m.name}</div>
+      <div style="font-size:.63rem;color:var(--muted);margin-top:4px;">${cnt} questions</div>
+    </button>`;
+  }).join('');
+}
+
+function selCourse(code,el){
+  sCourse=code;
+  document.querySelectorAll('.course-btn').forEach(b=>{
+    b.classList.remove('selected');
+    b.style.borderColor=META[b.dataset.code].color+'22';
+    b.style.background='var(--card)';
+  });
+  el.classList.add('selected');
+  el.style.borderColor=META[code].color;
+  el.style.background=META[code].color+'15';
+  document.getElementById('startBtn').disabled=false;
+}
+
+function pick(g,el){
+  document.querySelectorAll(`[data-g="${g}"]`).forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');
+  if(g==='diff') sDiff=el.dataset.v;
+  if(g==='num')  sNum=parseInt(el.dataset.v);
+  if(g==='timer') sTimer=parseInt(el.dataset.v);
+}
+
+// ═══ QUIZ ═══
+function startQuiz(){
+  let pool=[...(QB[sCourse]||[])];
+  if(sDiff!=='mixed') pool=pool.filter(q=>q.d===sDiff);
+  if(!pool.length) pool=[...(QB[sCourse]||[])];
+  pool.sort(()=>Math.random()-.5);
+  questions=pool.slice(0,Math.min(sNum,pool.length));
+  qIdx=0;score=0;streak=0;skipped=0;answers=[];times=[];
+  show('quiz');
+  renderQ();
+}
+
+function renderQ(){
+  const q=questions[qIdx];
+  const m=META[sCourse];
+  const tot=questions.length;
+  document.getElementById('qpLbl').textContent=`Question ${qIdx+1} of ${tot}`;
+  document.getElementById('qpNum').textContent=`${qIdx+1}/${tot}`;
+  document.getElementById('qpFill').style.width=(qIdx/tot*100)+'%';
+  document.getElementById('qNumBadge').textContent=`Q${qIdx+1}`;
+  const de=document.getElementById('qDiff');
+  de.textContent=q.d.charAt(0).toUpperCase()+q.d.slice(1);
+  de.className='q-diff diff-'+q.d;
+  const te=document.getElementById('qTag');
+  te.textContent=sCourse;
+  te.style.cssText=`color:${m.color};border-color:${m.color}44;background:${m.color}10;`;
+  document.getElementById('qText').textContent=q.q;
+  document.getElementById('streakVal').textContent=streak;
+
+  // Shuffle options
+  const shuffled=q.o.map((t,i)=>({t,i})).sort(()=>Math.random()-.5);
+  q._ci=shuffled.findIndex(x=>x.i===q.a);
+  const LTRS=['A','B','C','D'];
+  document.getElementById('optsList').innerHTML=shuffled.map((o,i)=>`
+    <div class="opt-row" onclick="answer(${i})">
+      <div class="opt-letter">${LTRS[i]}</div>
+      <div style="flex:1;line-height:1.5;">${o.t}</div>
+    </div>`).join('');
+
+  document.getElementById('expBox').classList.remove('show');
+  document.getElementById('expTxt').textContent=q.e||'';
+  document.getElementById('nextBtn').classList.remove('show');
+  document.getElementById('skipBtn').style.display='';
+
+  clearInterval(timerId);
+  qStart=Date.now();
+  if(sTimer>0){
+    timeLeft=sTimer;
+    tickTimer();
+    timerId=setInterval(tickTimer,1000);
+  } else {
+    document.getElementById('timerVal').textContent='∞';
+    document.getElementById('timerVal').className='timer-val';
+  }
+}
+
+function tickTimer(){
+  const el=document.getElementById('timerVal');
+  el.textContent=timeLeft+'s';
+  el.className=timeLeft<=5?'timer-val danger':'timer-val';
+  if(timeLeft<=0){clearInterval(timerId);timeUp();}
+  timeLeft--;
+}
+
+function timeUp(){
+  lockOpts(); hilightCorrect();
+  answers.push({ok:false,t:sTimer});
+  skipped++;streak=0;
+  document.getElementById('streakVal').textContent=0;
+  document.getElementById('expBox').classList.add('show');
+  document.getElementById('nextBtn').classList.add('show');
+  document.getElementById('skipBtn').style.display='none';
+  showToast("⏰ Time's up!");
+}
+
+function answer(i){
+  clearInterval(timerId);
+  const t=Math.round((Date.now()-qStart)/1000);
+  times.push(t);
+  const rows=document.querySelectorAll('.opt-row');
+  rows.forEach(r=>r.classList.add('locked'));
+  const q=questions[qIdx];
+  const ok=i===q._ci;
+  rows[i].classList.add(ok?'correct':'wrong');
+  if(!ok) rows[q._ci].classList.add('correct');
+  answers.push({ok,t});
+  if(ok){score++;streak++;showToast('✅ Correct!'+(streak>1?` ?? ${streak} streak!`:''));}
+  else{streak=0;showToast('❌ Wrong');}
+  document.getElementById('streakVal').textContent=streak;
+  document.getElementById('expBox').classList.add('show');
+  document.getElementById('nextBtn').classList.add('show');
+  document.getElementById('skipBtn').style.display='none';
+}
+
+function lockOpts(){document.querySelectorAll('.opt-row').forEach(r=>r.classList.add('locked'));}
+function hilightCorrect(){const q=questions[qIdx];document.querySelectorAll('.opt-row')[q._ci]?.classList.add('correct');}
+
+function skipQ(){
+  clearInterval(timerId);
+  answers.push({ok:false,t:0});
+  skipped++;streak=0;
+  document.getElementById('streakVal').textContent=0;
+  nextQ();
+}
+function nextQ(){qIdx++;if(qIdx>=questions.length)finish();else renderQ();}
+
+// ═══ RESULTS ═══
+function finish(){
+  clearInterval(timerId);
+  const tot=questions.length;
+  const pct=Math.round(score/tot*100);
+  const wrong=tot-score-skipped;
+  const avg=times.length?Math.round(times.reduce((a,b)=>a+b,0)/times.length):0;
+
+  life.total+=tot; life.correct+=score;
+  if(pct>life.best) life.best=pct;
+  saveLife(); updateLifeUI();
+
+  const pe=document.getElementById('resPct');
+  pe.textContent=pct+'%';
+  pe.style.color=pct>=75?'var(--green)':pct>=50?'var(--amber)':'var(--red)';
+
+  let grade,msg;
+  if(pct>=90){grade='A+ ??';msg='Outstanding! You clearly know your stuff. Keep this up for exams!';}
+  else if(pct>=75){grade='A ??';msg='Excellent! Strong understanding of the material.';}
+  else if(pct>=60){grade='B ??';msg='Good job! Review the missed questions to strengthen your knowledge.';}
+  else if(pct>=50){grade='C ??';msg='Passing, but there\'s room to improve. Focus on the topics you missed.';}
+  else{grade='D ??';msg='Keep studying! Go over your lecture notes and try again.';}
+
+  document.getElementById('resGrade').textContent=grade;
+  document.getElementById('resMsg').textContent=msg;
+  document.getElementById('rgCorrect').textContent=score;
+  document.getElementById('rgWrong').textContent=wrong;
+  document.getElementById('rgSkipped').textContent=skipped;
+  document.getElementById('rgTime').textContent=avg+'s';
+
+  document.getElementById('reviewList').innerHTML=questions.map((q,i)=>{
+    const ua=answers[i]||{};
+    return `<div class="rev-item ${ua.ok?'ok':'bad'}">
+      <div class="rev-q">${i+1}. ${q.q}</div>
+      <div class="rev-correct">✓ Correct answer: ${q.o[q.a]}</div>
+      ${q.e?`<div class="rev-exp">?? ${q.e}</div>`:''}
+    </div>`;
+  }).join('');
+
+  show('results');
+}
+
+function goSetup(){show('setup');updateLifeUI();}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('screen-'+id).classList.add('active');window.scrollTo(0,0);}
+
+let _tt;
+function showToast(msg){const t=document.getElementById('toast');document.getElementById('toastMsg').textContent=msg;t.classList.add('show');clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('show'),2500);}
+
+/* ══════════════════════════════════════════════
+   ADMIN PANEL — CLEAN REWRITE
+   ══════════════════════════════════════════════ */
+
+const COURSE_TOPICS = {
+  'PCL 511':['Drug-Receptor Interactions','Pharmacokinetics Basics','Autonomic Pharmacology','CNS Drugs','Cardiovascular Drugs','Antimicrobial Agents','Anti-inflammatory Drugs','Drug Toxicity & Adverse Effects'],
+  'PCL 512':['Chemotherapy','Endocrine Pharmacology','Renal Pharmacology','Respiratory Pharmacology','GI Pharmacology','Immunopharmacology','Drug Interactions','Special Populations'],
+  'CLP 511':['Medication History Taking','Drug Information Sources','Patient Counselling','Adverse Drug Reactions','Medication Reconciliation','Clinical Calculations','Pharmacovigilance','Rational Drug Use'],
+  'CLP 513':['Hypertension','Diabetes Mellitus','Asthma & COPD','Peptic Ulcer Disease','Heart Failure','Epilepsy','Psychiatric Disorders','Pain Management'],
+  'CLP 515':['Oncology Pharmacy','Palliative Care','Parenteral Nutrition','Critical Care','Infectious Disease','Renal Disease & Dosing','Hepatic Disease','Geriatric Pharmacy'],
+  'PCT 511':['Preformulation Studies','Tablets & Capsules','Solutions & Suspensions','Emulsions','Suppositories','Semi-solid Dosage Forms','Bioavailability','Dissolution Testing'],
+  'PCT 512':['Modified Release Systems','Transdermal Drug Delivery','Nanoparticles','Sterile Products','Lyophilisation','Quality Control','Stability Testing','Regulatory Aspects'],
+  'PHM 511':['Microbial Contamination','Sterilisation Methods','Antibiotics & Resistance','Disinfection & Antiseptics','Aseptic Technique','Microbiology Tests','Environmental Monitoring','Water Microbiology'],
+  'PCH 511':['Drug Synthesis','Spectroscopic Analysis','Chromatography','Titrimetric Analysis','Biological Assays','Pharmacopoeial Standards','Quality Assurance','Drug Stability'],
+  'SAP 511':['Healthcare Systems','Pharmacy Management','Pharmacoeconomics','Drug Policy & Regulation','Patient Safety','Health Promotion','Ethics in Pharmacy','Research Methods'],
+  'PCY 513':['Compartment Models','Clearance & Volume of Distribution','Half-life & Accumulation','Bioequivalence','Population PK','Absorption Kinetics','Non-linear PK','TDM Practical'],
+};
+
+const TDOCS_KEY = 'destacado_topic_docs_v1';
+let topicDocs = {};
+let apSelectedCourse = null;
+let tmCurrentCourse  = null;
+let tmCurrentTopic   = null;
+let tmPendingText    = '';
+let genNumQ          = 5;
+
+function loadTopicDocs() {
+  try {
+    const s = localStorage.getItem(TDOCS_KEY);
+    if (s) topicDocs = JSON.parse(s);
+  } catch(e) { topicDocs = {}; }
+}
+
+function saveTopicDocs() {
+  try { localStorage.setItem(TDOCS_KEY, JSON.stringify(topicDocs)); } catch(e) {}
+}
+
+/* ── TAB SWITCH ── */
+function switchSetupTab(tab, btn) {
+  document.querySelectorAll('.setup-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const sv = document.getElementById('studentView');
+  const ap = document.getElementById('adminPanel');
+  if (tab === 'admin') {
+    sv.style.display = 'none';
+    ap.classList.add('show');
+    buildApCourseGrid();
+  } else {
+    sv.style.display = '';
+    ap.classList.remove('show');
+  }
+}
+
+/* ── COURSE GRID ── */
+function buildApCourseGrid() {
+  const grid = document.getElementById('apCourseGrid');
+  if (!grid) return;
+  grid.innerHTML = Object.entries(META).map(([code, m]) => {
+    const topics = COURSE_TOPICS[code] || [];
+    let docsCount = 0, qCount = 0;
+    topics.forEach(t => {
+      const key = code + '::' + t;
+      docsCount += (topicDocs[key] || []).length;
+      qCount += (QB[code] || []).filter(q => q.topic === t).length;
+    });
+    const isSel = apSelectedCourse === code;
+    return `<button class="ap-course-btn ${isSel ? 'sel' : ''}"
+      style="border-color:${isSel ? m.color + '88' : 'var(--border)'};background:${isSel ? m.color + '15' : 'var(--card)'};"
+      onclick="selectApCourse('${code}')">
+      <div style="font-size:1.4rem;margin-bottom:6px;">${m.icon || '📚'}</div>
+      <div style="color:${m.color};font-size:.72rem;font-weight:800;letter-spacing:.04em;">${code}</div>
+      <div style="color:var(--muted2);font-size:.68rem;font-weight:400;margin-top:3px;line-height:1.3;">${m.name}</div>
+      <div style="margin-top:8px;display:flex;gap:4px;flex-wrap:wrap;justify-content:center;">
+        ${docsCount > 0 ? `<span style="font-size:.6rem;padding:2px 6px;border-radius:20px;background:rgba(45,212,191,.12);color:var(--teal);border:1px solid rgba(45,212,191,.2);">📄 ${docsCount} doc${docsCount !== 1 ? 's' : ''}</span>` : ''}
+        ${qCount > 0 ? `<span style="font-size:.6rem;padding:2px 6px;border-radius:20px;background:rgba(167,139,250,.12);color:var(--violet);border:1px solid rgba(167,139,250,.2);">🧠 ${qCount} Q</span>` : ''}
+      </div>
+    </button>`;
+  }).join('');
+}
+
+function selectApCourse(code) {
+  apSelectedCourse = code;
+  buildApCourseGrid();
+  const section = document.getElementById('apTopicSection');
+  const label   = document.getElementById('apCourseLabel');
+  if (section) section.style.display = 'block';
+  if (label)   label.textContent = '· ' + (META[code]?.name || code);
+  renderApTopics(code);
+}
+
+/* ── TOPIC LIST ── */
+function renderApTopics(code) {
+  const topics = COURSE_TOPICS[code] || [];
+  const color  = META[code]?.color || '#a78bfa';
+  const list   = document.getElementById('apTopicList');
+  if (!list) return;
+  list.innerHTML = topics.map((topic, i) => {
+    const key    = code + '::' + topic;
+    const docs   = topicDocs[key] || [];
+    const qCount = (QB[code] || []).filter(q => q.topic === topic).length;
+    return `<div class="topic-row ${docs.length ? 'has-docs' : ''}"
+      onclick="openTopicModal('${code}', ${JSON.stringify(topic)})">
+      <div style="width:26px;height:26px;border-radius:7px;background:${color}20;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;color:${color};flex-shrink:0;">${i + 1}</div>
+      <div class="topic-row-info">
+        <div class="topic-row-name">${topic}</div>
+        <div class="topic-row-meta">${docs.length} doc${docs.length !== 1 ? 's' : ''} · ${qCount} MCQ${qCount !== 1 ? 's' : ''} in bank</div>
+      </div>
+      <span class="topic-row-badge ${docs.length ? '' : 'empty'}">${docs.length ? '📄 Has Notes' : 'No Docs'}</span>
+    </div>`;
+  }).join('');
+}
+
+/* ── TOPIC MODAL ── */
+function openTopicModal(code, topic) {
+  tmCurrentCourse = code;
+  tmCurrentTopic  = topic;
+  tmPendingText   = '';
+
+  const m   = META[code] || {};
+  const tag = document.getElementById('tmCourseTag');
+  tag.textContent = code + ' · ' + (m.name || code);
+  tag.style.cssText = `color:${m.color};border-color:${m.color}44;background:${m.color}11;`;
+  document.getElementById('tmTopicName').textContent = topic;
+
+  refreshTmDocList();
+
+  const notesEl = document.getElementById('tmNotes');
+  if (notesEl) notesEl.value = '';
+  const fileNameEl = document.getElementById('tmFileName');
+  if (fileNameEl) { fileNameEl.textContent = ''; fileNameEl.style.color = ''; }
+  const fileInput = document.getElementById('tmFileInput');
+  if (fileInput) fileInput.value = '';
+
+  const resultEl = document.getElementById('genResult');
+  if (resultEl) { resultEl.style.display = 'none'; resultEl.textContent = ''; }
+
+  // Reset gen button
+  const btn = document.getElementById('genBtn');
+  const spinEl = document.getElementById('genSpin');
+  const txtEl  = document.getElementById('genBtnText');
+  if (btn)   btn.disabled = false;
+  if (spinEl) spinEl.style.display = 'none';
+  if (txtEl)  txtEl.textContent = '✨ Generate MCQs with AI';
+
+  document.getElementById('topicModal').classList.add('open');
+}
+
+function refreshTmDocList() {
+  const key  = tmCurrentCourse + '::' + tmCurrentTopic;
+  const docs = topicDocs[key] || [];
+  const wrap = document.getElementById('tmDocList');
+  if (!wrap) return;
+  if (!docs.length) { wrap.innerHTML = ''; return; }
+  wrap.innerHTML = docs.map((d, i) => `
+    <div class="doc-item">
+      <div class="doc-icon">📄</div>
+      <div class="doc-info">
+        <div class="doc-name">${d.name}</div>
+        <div class="doc-meta">Added ${d.date} · ${(d.text || '').length.toLocaleString()} chars</div>
+      </div>
+      <button class="doc-del" onclick="deleteTopicDoc(${i})" title="Remove">✕</button>
+    </div>`).join('');
+}
+
+function deleteTopicDoc(idx) {
+  const key = tmCurrentCourse + '::' + tmCurrentTopic;
+  if (!topicDocs[key]) return;
+  topicDocs[key].splice(idx, 1);
+  if (!topicDocs[key].length) delete topicDocs[key];
+  saveTopicDocs();
+  refreshTmDocList();
+  renderApTopics(tmCurrentCourse);
+  buildApCourseGrid();
+  showToast('🗑 Document removed.');
+}
+
+function closeTopicModal() {
+  document.getElementById('topicModal').classList.remove('open');
+  tmCurrentCourse = null;
+  tmCurrentTopic  = null;
+  tmPendingText   = '';
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  const modal = document.getElementById('topicModal');
+  if (modal) modal.addEventListener('click', function(e) {
+    if (e.target === this) closeTopicModal();
+  });
+});
+
+/* ── FILE UPLOAD ── */
+function handleTopicFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const nameEl = document.getElementById('tmFileName');
+  const notesEl = document.getElementById('tmNotes');
+  const ext = file.name.split('.').pop().toLowerCase();
+
+  nameEl.style.color = 'var(--muted2)';
+  nameEl.textContent = '⏳ Reading…';
+
+  if (ext === 'txt' || file.type === 'text/plain') {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const text = e.target.result;
+      tmPendingText = text;
+      nameEl.textContent = '✅ ' + file.name + ' (' + Math.round(file.size / 1024) + 'KB)';
+      nameEl.style.color = 'var(--teal)';
+      if (notesEl && !notesEl.value.trim()) {
+        notesEl.value = text.substring(0, 10000);
+        nameEl.textContent += ' — pasted into notes';
+      }
+    };
+    reader.onerror = function() {
+      nameEl.textContent = '❌ Failed to read file';
+      nameEl.style.color = 'var(--red)';
+    };
+    reader.readAsText(file);
+  } else {
+    // PDF/DOCX — can't parse binary in browser
+    tmPendingText = '[File attached: ' + file.name + ']';
+    nameEl.style.color = 'var(--amber)';
+    nameEl.innerHTML = '📎 <strong>' + file.name + '</strong> attached<br><small style="color:var(--muted)">Browser cannot extract ' + ext.toUpperCase() + ' text — please also paste the key content below</small>';
+  }
+}
+
+/* ── GENERATE MCQs ── */
+async function generateQuestions() {
+  const notesEl = document.getElementById('tmNotes');
+  const notesText = notesEl ? notesEl.value.trim() : '';
+  const content = (notesText + (tmPendingText ? '
+
+' + tmPendingText : '')).trim();
+
+  if (!content) {
+    showToast('⚠️ Paste some notes first, or upload a .txt file');
+    if (notesEl) notesEl.focus();
+    return;
+  }
+
+  if (!tmCurrentCourse || !tmCurrentTopic) {
+    showToast('❌ No topic selected');
+    return;
+  }
+
+  // Save doc
+  const key = tmCurrentCourse + '::' + tmCurrentTopic;
+  if (!topicDocs[key]) topicDocs[key] = [];
+  const docName = document.getElementById('tmFileName')?.textContent?.replace(/^[✅📎⏳❌⏳]\s*/,'').split('
+')[0].split(' —')[0].trim() || 'Notes';
+  topicDocs[key].push({
+    name: docName || 'Pasted Notes',
+    text: notesText || content,
+    date: new Date().toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'})
+  });
+  saveTopicDocs();
+  refreshTmDocList();
+
+  // UI loading
+  const btn    = document.getElementById('genBtn');
+  const spinEl = document.getElementById('genSpin');
+  const txtEl  = document.getElementById('genBtnText');
+  const resultEl = document.getElementById('genResult');
+
+  btn.disabled = true;
+  if (spinEl) spinEl.style.display = 'inline-block';
+  if (txtEl)  txtEl.textContent = 'Generating with AI…';
+  if (resultEl) { resultEl.style.display = 'none'; }
+
+  const course = tmCurrentCourse;
+  const topic  = tmCurrentTopic;
+  const m      = META[course] || {};
+  const num    = genNumQ || 5;
+
+  const prompt = `You are an expert pharmacy lecturer creating MCQ exam questions.
+
+Generate exactly ${num} multiple-choice questions based ONLY on the study material below.
+Course: ${course} — ${m.name || ''}
+Topic: ${topic}
+
+STUDY MATERIAL:
+${content.substring(0, 7000)}
+
+Rules:
+- Each question must come directly from the study material
+- 4 options per question (A, B, C, D)
+- Mix easy, medium and hard questions
+- Include a clear 1-2 sentence explanation for the correct answer
+- Questions should test understanding, not just recall
+
+Return ONLY this JSON structure, nothing else, no markdown:
+{"questions":[{"q":"Question?","o":["A","B","C","D"],"a":0,"d":"easy","e":"Explanation.","topic":"${topic}"}]}
+
+Where "a" = 0-based index of correct answer, "d" = "easy"/"medium"/"hard"`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    if (!res.ok) throw new Error('API error ' + res.status);
+
+    const data = await res.json();
+    const rawText = (data.content || []).map(b => b.text || '').join('').trim();
+
+    let parsed;
+    try {
+      const cleaned = rawText.replace(/```json\s*/g,'').replace(/```\s*/g,'').trim();
+      parsed = JSON.parse(cleaned);
+    } catch(e) {
+      throw new Error('Could not parse AI response — try again');
+    }
+
+    const newQs = parsed.questions || [];
+    if (!newQs.length) throw new Error('No questions returned');
+
+    // Add to QB
+    if (!QB[course]) QB[course] = [];
+    newQs.forEach(q => { q.topic = topic; QB[course].push(q); });
+
+    // Refresh UI
+    buildCourseGrid();
+    buildApCourseGrid();
+    renderApTopics(course);
+
+    // Clear inputs
+    if (notesEl) notesEl.value = '';
+    tmPendingText = '';
+    const fileInput = document.getElementById('tmFileInput');
+    if (fileInput) fileInput.value = '';
+    const fileNameEl = document.getElementById('tmFileName');
+    if (fileNameEl) { fileNameEl.textContent = ''; fileNameEl.style.color = ''; }
+
+    // Show success
+    resultEl.style.display = 'block';
+    resultEl.style.background = 'rgba(45,212,191,.07)';
+    resultEl.style.borderColor = 'rgba(45,212,191,.25)';
+    resultEl.style.color = 'var(--teal)';
+    resultEl.innerHTML = `✅ <strong>${newQs.length} MCQs added</strong> to ${course} · "${topic}"<br>
+      <span style="color:var(--muted2);">Total for ${course}: ${QB[course].length} questions</span><br>
+      <small style="color:var(--muted);">Switch to "Take a Quiz" tab to practise them</small>`;
+
+    showToast(`✅ ${newQs.length} MCQs added to ${course}!`);
+
+  } catch (err) {
+    resultEl.style.display = 'block';
+    resultEl.style.background = 'rgba(248,113,113,.07)';
+    resultEl.style.borderColor = 'rgba(248,113,113,.25)';
+    resultEl.style.color = 'var(--red)';
+    resultEl.textContent = '❌ ' + (err.message || 'Generation failed. Please try again.');
+  } finally {
+    btn.disabled = false;
+    if (spinEl) spinEl.style.display = 'none';
+    if (txtEl)  txtEl.textContent = '✨ Generate MCQs with AI';
+  }
+}
+
+/* ── PICK OVERRIDE for genNum chips ── */
+(function() {
+  const _orig = window.pick || pick;
+  window.pick = function(g, el) {
+    if (g === 'genNum') {
+      document.querySelectorAll('[data-g="genNum"]').forEach(b => b.classList.remove('sel'));
+      el.classList.add('sel');
+      genNumQ = parseInt(el.dataset.v, 10);
+      return;
+    }
+    _orig(g, el);
+  };
+})();
+
+/* ── BOOT ── */
+loadTopicDocs();
+
+</script>
+
+<script id="nav-sidebar-js">
+(function(){
+  try{
+    const u=JSON.parse(localStorage.getItem('eq_auth_user')||'{}');
+    const name=u.name||u.email||'';
+    const initials=name.split(' ').map(n=>n[0]).slice(0,2).join('').toUpperCase()||'?';
+    const el=document.getElementById('nsbAv');
+    const nl=document.getElementById('nsbName');
+    const rl=document.getElementById('nsbRole');
+    if(el)el.textContent=initials;
+    if(nl)nl.textContent=name.split(' ')[0]||name;
+    if(rl){rl.textContent=u.role==='admin'?'⚡ Admin':'🎓 Student';if(u.role==='admin'&&el)el.style.background='linear-gradient(135deg,#f5c842,#e8834a)';}
+  }catch(e){}
+  document.body.classList.add('nsb-push');
+  window.nsbToggle=function(){document.getElementById('navSidebar').classList.toggle('mob-open');document.getElementById('nsbBack').classList.toggle('show');};
+  window.nsbClose=function(){document.getElementById('navSidebar').classList.remove('mob-open');document.getElementById('nsbBack').classList.remove('show');};
+})();
+</script>
+</body>
+</html>
